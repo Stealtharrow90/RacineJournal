@@ -83,6 +83,13 @@ function ns.creerOptions()
   revoir:SetText(L.OPT_WELCOME)
   revoir:SetScript("OnClick", function() if ns.bienvenue then ns.bienvenue.ouvrir() end end)
 
+  -- Signaler un bug : rapport tout prêt à copier.
+  local bug = CreateFrame("Button", nil, panneau, "UIPanelButtonTemplate")
+  bug:SetSize(220, 24)
+  bug:SetPoint("LEFT", revoir, "RIGHT", 10, 0)
+  bug:SetText(L.BUG_BUTTON)
+  bug:SetScript("OnClick", function() ns.rapport.ouvrir() end)
+
   if Settings and Settings.RegisterCanvasLayoutCategory and Settings.RegisterAddOnCategory then
     categorie = Settings.RegisterCanvasLayoutCategory(panneau, panneau.name)
     Settings.RegisterAddOnCategory(categorie)

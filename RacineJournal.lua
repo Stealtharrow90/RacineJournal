@@ -87,6 +87,7 @@ local function chargerSauvegarde()
   if options.notifs == nil then options.notifs = true end
   if options.son == nil then options.son = true end
   ns.options = options
+  ns.rapport.charger() -- erreurs notées pour le rapport de bug
   ns.db = db
 end
 
@@ -623,6 +624,8 @@ SlashCmdList.RACINEJOURNAL = function(argument)
   elseif argument:match("^oublier%s+.+$") or argument:match("^forget%s+.+$") then
     local n = ns.personnages.oublier(argument:match("^%a+%s+(.+)$"))
     print(string.format(L.CHAR_FORGOT, n))
+  elseif argument == "bug" then
+    ns.rapport.ouvrir()
   elseif argument == "bienvenue" or argument == "welcome" then
     ns.bienvenue.ouvrir()
   else

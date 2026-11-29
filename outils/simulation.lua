@@ -129,6 +129,10 @@ if arg[4] == "ldb" then
   LDB_ICONES = icones
 end
 GetLocale = function() return langue end
+-- Gestionnaire d'erreurs du jeu : on récupère celui que Rapport.lua installe.
+geterrorhandler = function() return function() end end
+seterrorhandler = function(f) GESTIONNAIRE_ERREURS = f end
+GetBuildInfo = function() return "1.60.1", "99999", "nov 2026", 16001 end
 
 -- Chargement comme le jeu : fichiers du .toc dans l'ordre, avec (nom, espace partagé).
 if arg[2] and arg[2] ~= "" then dofile(arg[2]) end -- plan facultatif (addon personnel)
@@ -150,7 +154,7 @@ ERR_AUCTION_SOLD_S = "Un acheteur a été trouvé pour votre vente aux enchères
 ERR_AUCTION_EXPIRED_S = "Votre vente aux enchères de %s a expiré."
 HasNewMail = function() return true end
 
-for _, fichier in ipairs({ "Locales.lua", "Themes.lua", "Bilan.lua", "Notifications.lua", "Talents.lua", "Planificateur.lua", "Encheres.lua", "Argent.lua", "Progression.lua", "Personnages.lua", "Notes.lua", "Fenetre.lua", "RacineJournal.lua", "Options.lua", "Bienvenue.lua" }) do
+for _, fichier in ipairs({ "Locales.lua", "Rapport.lua", "Themes.lua", "Bilan.lua", "Notifications.lua", "Talents.lua", "Planificateur.lua", "Encheres.lua", "Argent.lua", "Progression.lua", "Personnages.lua", "Notes.lua", "Fenetre.lua", "RacineJournal.lua", "Options.lua", "Bienvenue.lua" }) do
   assert(loadfile(arg[1] .. "/" .. fichier))("RacineJournal", ns)
 end
 
@@ -281,3 +285,11 @@ for _, cle in ipairs(ns.THEMES_ORDRE) do
   ns.notifs.ajouter("Essai " .. cle, ns.notifs.ICONES.vente)
 end
 print("fenêtre surgissante dans les trois styles : OK")
+-- Rapport de bug : erreur de l'addon notée, erreur d'un autre addon ignorée
+GESTIONNAIRE_ERREURS("Interface/AddOns/RacineJournal/Notes.lua:42: attempt to index a nil value")
+GESTIONNAIRE_ERREURS("Interface/AddOns/RacineJournal/Notes.lua:42: attempt to index a nil value")
+GESTIONNAIRE_ERREURS("Interface/AddOns/AutreAddon/Truc.lua:1: boom")
+print("--- rapport de bug ---")
+print(ns.rapport.texte())
+ns.rapport.ouvrir()
+print("fenêtre du rapport : OK")
