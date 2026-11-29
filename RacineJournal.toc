@@ -1,0 +1,30 @@
+## Interface: 16001
+## Title: Racine: Adventure Log
+## Title-frFR: Racine : Carnet de route
+## Notes: Your adventure log: recap of your last play day, journal, talent planner, gold and progress charts, auction tracking and all your characters at a glance.
+## Notes-frFR: Ton carnet de route : bilan de ta dernière journée de jeu, journal, planificateur de talents, courbes de l'or et de progression, suivi des enchères et tous tes personnages d'un coup d'œil.
+## Version: @project-version@
+## X-License: GPL-3.0-or-later
+## IconTexture: Interface\AddOns\RacineJournal\racine
+## SavedVariables: RacineJournalOptions, RacineJournalCompte
+## SavedVariablesPerCharacter: RacineJournalDB
+
+Libs\LibStub\LibStub.lua
+Libs\CallbackHandler-1.0\CallbackHandler-1.0.xml
+Libs\LibDataBroker-1.1\LibDataBroker-1.1.lua
+Libs\LibDBIcon-1.0\LibDBIcon-1.0.lua
+Locales.lua
+Themes.lua
+Bilan.lua
+Notifications.lua
+Talents.lua
+Planificateur.lua
+Encheres.lua
+Argent.lua
+Progression.lua
+Personnages.lua
+Notes.lua
+Fenetre.lua
+RacineJournal.lua
+Options.lua
+Bienvenue.lua
