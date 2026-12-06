@@ -91,6 +91,8 @@ function R.texte()
   local classe = UnitClass and UnitClass("player") or "?"
   table.insert(l, string.format(L.BUG_CHARACTER, tostring(classe),
     tostring(UnitLevel and UnitLevel("player") or "?"), select(2, ns.theme())))
+  local manquantes = ns.verif and ns.verif.manquantes() or {}
+  if #manquantes > 0 then table.insert(l, string.format(L.BUG_MISSING, table.concat(manquantes, ", "))) end
   table.insert(l, L.BUG_WHAT)
   table.insert(l, "")
   local erreurs = {}

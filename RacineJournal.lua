@@ -464,6 +464,7 @@ cadre:SetScript("OnEvent", function(self, evenement, ...)
     if ... ~= NOM_ADDON then return end
     chargerSauvegarde()
     self:UnregisterEvent("ADDON_LOADED")
+    apresDelai(10, function() sur(ns.verif.auChargement) end)
     ns.majBoutonCarte()
     if ns.creerOptions then ns.creerOptions() end
 
@@ -647,6 +648,8 @@ SlashCmdList.RACINEJOURNAL = function(argument)
   elseif argument:match("^oublier%s+.+$") or argument:match("^forget%s+.+$") then
     local n = ns.personnages.oublier(argument:match("^%a+%s+(.+)$"))
     print(string.format(L.CHAR_FORGOT, n))
+  elseif argument == "verif" or argument == "check" then
+    print(ns.verif.texte())
   elseif argument == "bug" then
     ns.rapport.ouvrir()
   elseif argument == "bienvenue" or argument == "welcome" then
