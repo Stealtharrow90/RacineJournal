@@ -13,6 +13,8 @@ local rangs, hashJeu, parId = {}, {}, {}
 for i, v in ipairs(A.hash) do hashJeu[i] = v end
 for _, n in ipairs(A.noeuds) do rangs[n.id] = n.rang; parId[n.id] = n end
 GetLocale = function() return "frFR" end
+niveauJoueur = 19
+UnitLevel = function() return niveauJoueur end
 date = function(f) return os.date(f, os.time({ year = 2026, month = 11, day = 28, hour = 21, min = 30 })) end
 time = os.time
 C_ClassTalents = { GetActiveConfigID = function() return 1 end }
@@ -129,6 +131,10 @@ print("--- onglet Talents (début) ---")
 local texte = T.texte()
 local lignes = 0
 for ligne in texte:gmatch("[^\n]+") do lignes = lignes + 1; if lignes <= 14 then print("  " .. ligne) end end
+verifier(not texte:find("s'ouvrent au niveau 10", 1, true), "niveau 19 : pas de ligne « avant le niveau 10 »")
+niveauJoueur = 5
+verifier(T.texte():find("^Les talents s'ouvrent au niveau 10, mais"), "niveau 5 : l'onglet commence par « tu peux déjà préparer ton plan »")
+niveauJoueur = 19
 
 -- 3. Chaînes refusées -----------------------------------------------------------
 verifier(select(2, T.decoder("", ordre)) == ns.L.TAL_ERR_EMPTY, "chaîne vide refusée")

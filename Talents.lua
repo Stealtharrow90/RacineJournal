@@ -324,7 +324,10 @@ function T.texte()
   local arbre = T.arbreActuel()
   if not arbre then return T.messageSansArbre() end
   local plan = T.plan()
-  if not plan then return L.TAL_NONE end
+  -- Avant le niveau 10, la fenêtre de talents du jeu est fermée, mais l'arbre est
+  -- déjà lisible : on peut préparer son plan. On le dit, sinon le joueur croit à un bug.
+  local avant = (UnitLevel("player") or 0) < PREMIER_NIVEAU and (L.TAL_BEFORE_10 .. "\n\n") or ""
+  if not plan then return avant .. L.TAL_NONE end
 
   local l = {}
   local faits, prochain, horsPlan = T.progression(plan, arbre)
@@ -349,7 +352,7 @@ function T.texte()
   end
   table.insert(l, " ")
   table.insert(l, "|cff999999" .. L.TAL_ORDER_NOTE .. "|r")
-  return table.concat(l, "\n")
+  return avant .. table.concat(l, "\n")
 end
 
 -- Fenêtre d'import / d'export --------------------------------------------------
