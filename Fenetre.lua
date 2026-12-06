@@ -204,6 +204,11 @@ local function texteLisible(code, texte)
     local niv, xp, ilvl, reste = texte:match("^niv(%d+) xp(%d+)%% ilvl(%S+) (.*)$")
     if niv then
       local monnaie, lieu = reste:match("^(%S+) (.*)$")
+      -- « ? » : le jeu n'a pas donné de niveau d'objet (personnage de bas niveau) ;
+      -- on n'affiche alors pas ce morceau plutôt qu'un « niveau d'objet ? ».
+      if ilvl == "?" then
+        return string.format(L.J_START_NO_ILVL, tonumber(niv), tonumber(xp), monnaieLisible(monnaie or ""), lieu or "")
+      end
       return string.format(L.J_START, tonumber(niv), tonumber(xp), ilvl,
         monnaieLisible(monnaie or ""), lieu or "")
     end

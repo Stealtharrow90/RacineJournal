@@ -1,5 +1,10 @@
 package-as: RacineJournal
 
+# Notes de version affichées sur CurseForge pour chaque fichier.
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown
+
 # Bibliothèques standard du bouton de la mini-carte, récupérées par le paquetage
 # de CurseForge au moment de la publication (pas gardées dans le dépôt).
 externals:

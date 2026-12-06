@@ -45,7 +45,7 @@
 
 ## Found a bug?
 
-Type `/rj bug`, copy the report and post it in the issues, with a sentence about what you were doing. Thank you!
+Type `/rj bug`, copy the report and post it in the [GitHub issues](https://github.com/Stealtharrow90/RacineJournal/issues), with a sentence about what you were doing. Thank you!
 
 ---
 
@@ -96,4 +96,4 @@ Type `/rj bug`, copy the report and post it in the issues, with a sentence about
 
 ## Un bug ?
 
-Tape `/rj bug`, copie le rapport et dépose-le dans les tickets (« issues »), avec une phrase sur ce que tu faisais. Merci !
+Tape `/rj bug`, copie le rapport et dépose-le dans les [tickets GitHub](https://github.com/Stealtharrow90/RacineJournal/issues), avec une phrase sur ce que tu faisais. Merci !

@@ -148,7 +148,7 @@ local function creer()
   ns.teinterTexte(aide)
 
   local defil = CreateFrame("ScrollFrame", "RacineJournalRapportDefil", f, "UIPanelScrollFrameTemplate")
-  defil:SetPoint("TOPLEFT", 22 + marge, -84 - marge / 2)
+  defil:SetPoint("TOPLEFT", 22 + marge, -98 - marge / 2)
   defil:SetPoint("BOTTOMRIGHT", -42 - marge, 50 + marge / 2)
   local fond = f:CreateTexture(nil, "ARTWORK")
   fond:SetPoint("TOPLEFT", defil, "TOPLEFT", -4, 4)
