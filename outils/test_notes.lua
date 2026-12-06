@@ -13,6 +13,9 @@ date = function(f, t) return os.date(f, t or maintenant) end
 GetLocale = function() return "frFR" end
 GetZoneText = function() return "Darnassus (Darnassus)" end
 UnitLevel = function() return 19 end
+local nomPerso = "Aelwyn"
+UnitName = function() return nomPerso end
+GetRealmName = function() return "Royaume" end
 C_Map = {
   GetBestMapForUnit = function() return 1457 end,
   GetPlayerMapPosition = function() return { GetXY = function() return 0.452, 0.678 end } end,
@@ -56,7 +59,7 @@ verifier(#nouveautes == 1, "niveau : rien avant le 20")
 N.declencher("niveau", 20)
 verifier(#nouveautes == 2 and nouveautes[2].texte:find("Visée"), "niveau : rappel au 20")
 N.declencher("niveau", 21)
-verifier(#nouveautes == 2 and c.rappel.fait, "niveau : une seule fois")
+verifier(#nouveautes == 2 and c.rappel.faits["Aelwyn-Royaume"], "niveau : une seule fois")
 local d = N.enregistrer(nil, { texte = "Récupérer le courrier", pensebete = true, rappel = "courrier" })
 N.cocher(d, true)
 N.declencher("courrier")
@@ -89,3 +92,42 @@ local l2 = N.liensDe("Avant " .. lien3 .. " puis " .. lien4 .. " et " .. lien1)
 verifier(#l2 == 3 and l2[1] == lien3 and l2[2] == lien4 and l2[3] == lien1,
   "liens : couleur récente, sans couleur et classique, dans l'ordre")
 print(echecs == 0 and "TOUT EST BON (formes récentes comprises)" or (echecs .. " ÉCHEC(S)"))
+
+-- 7. Aperçu : lettres accentuées entières, liens jamais coupés (corrections du 2026-12-06)
+local ap = N.apercu
+verifier(ap("Été à Darnassus", 60) == "Été à Darnassus", "aperçu : texte court inchangé")
+local court = ap("ééééé", 3)
+verifier(court == "ééé|r…", "aperçu : 3 lettres accentuées gardées entières (" .. court .. ")")
+local avecLien = ap("Garder " .. lien1 .. " pour plus tard", 10)
+verifier(avecLien == "Garder |r…", "aperçu : un lien trop long n'est pas coupé (" .. avecLien .. ")")
+local lienEntier = ap("Garder " .. lien1 .. " pour plus tard", 20)
+verifier(lienEntier:find(lien1, 1, true) ~= nil, "aperçu : un lien qui tient reste entier")
+local couleur = ap("|cff999999abcdef|r", 3)
+verifier(couleur == "|cff999999abc|r…", "aperçu : un code de couleur ne compte pas (" .. couleur .. ")")
+
+-- 8. Rappel de niveau d'une note commune : une fois sur chaque personnage
+local e2 = N.enregistrer(nil, { texte = "Note commune niveau 10", commune = true, rappel = "niveau", valeur = "10" })
+local avant = #nouveautes
+N.declencher("niveau", 12)
+N.declencher("niveau", 13)
+verifier(#nouveautes == avant + 1, "note commune : sonne une fois sur le premier personnage")
+nomPerso = "Gaspard"
+N.declencher("niveau", 11)
+verifier(#nouveautes == avant + 2, "note commune : sonne aussi sur un autre personnage")
+nomPerso = "Aelwyn"
+N.supprimer(e2)
+
+-- 9. Rappels de zone gardés dans la session : un /reload ne les refait pas sonner
+ns.db.session = { debut = maintenant }
+local z = N.enregistrer(nil, { texte = "Zone Sombrivage", rappel = "zone", valeur = "Sombrivage" })
+avant = #nouveautes
+N.declencher("zone", "Sombrivage")
+verifier(#nouveautes == avant + 1 and ns.db.session.rappels[z.id .. ":zone"], "zone : noté dans la session")
+-- /reload : le fichier est rechargé (variables locales perdues), la session est gardée.
+assert(loadfile(dossier .. "/Notes.lua"))("RacineJournal", ns)
+ns.notes.declencher("zone", "Sombrivage")
+verifier(#nouveautes == avant + 1, "zone : pas de nouveau rappel après un /reload")
+ns.db.session = { debut = maintenant + 3600 } -- nouvelle connexion
+ns.notes.declencher("zone", "Sombrivage")
+verifier(#nouveautes == avant + 2, "zone : sonne à nouveau à la connexion suivante")
+print(echecs == 0 and "TOUT EST BON (corrections du 2026-12-06 comprises)" or (echecs .. " ÉCHEC(S)"))

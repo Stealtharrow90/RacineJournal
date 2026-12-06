@@ -113,11 +113,27 @@ local function motif(format)
   return "^" .. m .. "$"
 end
 
+-- Motifs des deux messages suivis, calculés une seule fois (au premier message).
+local CAS
+local function casSuivis()
+  CAS = CAS or {
+    { motif(ERR_AUCTION_SOLD_S), "vendu" },
+    { motif(ERR_AUCTION_EXPIRED_S), "expire" },
+  }
+  return CAS
+end
+
 -- CHAT_MSG_SYSTEM : vente ou expiration pendant qu'on joue.
+-- En donjon, en raid, en PvP ou en combat, le jeu peut transmettre le message comme
+-- « valeur secrète » (règles de Midnight, reprises par WoW Forever) : un addon ne peut
+-- alors ni le lire ni le comparer, sous peine d'erreur. On l'ignore : le relevé fait à
+-- la prochaine visite de l'hôtel de vente rattrapera la vente.
 function E.messageSysteme(message)
+  if issecretvalue and issecretvalue(message) then return end
+  if type(message) ~= "string" or message == "" then return end
   local db = ns.db
-  for _, cas in ipairs({ { ERR_AUCTION_SOLD_S, "vendu" }, { ERR_AUCTION_EXPIRED_S, "expire" } }) do
-    local m = motif(cas[1])
+  for _, cas in ipairs(casSuivis()) do
+    local m = cas[1]
     local nom = m and message:match(m)
     if nom then
       db.ventes = db.ventes or {}

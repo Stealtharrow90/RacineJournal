@@ -124,7 +124,9 @@ function ns.bilan(log)
     if s.jour == jour then
       premiere = premiere or s
       suivante = toutes[i + 1] or courante
-      b.sessions = b.sessions + 1
+      -- Session interrompue (plantage, Alt+F4 : pas de ligne F) : ses événements
+      -- comptent, mais pas elle, puisque sa durée est inconnue.
+      if s.fini then b.sessions = b.sessions + 1 end
       b.minutes, b.q, b.m = b.minutes + s.minutes, b.q + s.q, b.m + s.m
       b.cuivre, b.talents = b.cuivre + s.cuivre, b.talents + s.talents
       for _, p in ipairs(s.pieces) do table.insert(b.pieces, p) end
@@ -132,6 +134,7 @@ function ns.bilan(log)
       for nom, rang in pairs(s.metiers) do b.metiers[nom] = rang end
     end
   end
+  b.sessions = math.max(1, b.sessions)
   -- Progression : du début de la première session à celui de la suivante.
   b.niv0, b.xp0 = premiere.niv, premiere.xp
   if suivante then b.niv1, b.xp1 = suivante.niv, suivante.xp end

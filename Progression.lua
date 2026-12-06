@@ -17,7 +17,11 @@ local LARGEUR_BARRE = 150
 
 local etat = {} -- dernier instant compté, dernier état de l'XP
 
-local function donnees() return ns.db.progression end
+-- Créées à la demande : l'onglet peut être ouvert avant P.charger (3 s après la connexion).
+local function donnees()
+  ns.db.progression = ns.db.progression or { niveaux = {}, jours = {} }
+  return ns.db.progression
+end
 
 local function niveau(n)
   local d = donnees()
@@ -168,10 +172,19 @@ function P.rythmeSession()
   return (s.xp or 0) / secondes * 3600, s.xp or 0, secondes
 end
 
+-- Niveau maximum atteint ? Un seul test pour tout l'addon : sur les clients récents,
+-- la barre d'XP peut garder une valeur au niveau maximum, on ne peut pas s'y fier.
+function ns.auNiveauMax()
+  local actuel = UnitLevel("player") or 0
+  local maxi = GetMaxPlayerLevel and GetMaxPlayerLevel()
+  if maxi and maxi > 0 and actuel >= maxi then return true end
+  return (UnitXPMax("player") or 0) <= 0
+end
+
 -- Secondes de jeu estimées jusqu'au prochain niveau, et la base utilisée.
 function P.estimation()
+  if ns.auNiveauMax() then return nil end
   local xpMax = UnitXPMax("player") or 0
-  if xpMax <= 0 then return nil end
   local reste = xpMax - (UnitXP("player") or 0)
   local rythme, base = P.rythme7j(), L.PROG_BASE_7D
   if not rythme or rythme <= 0 then rythme, base = P.rythmeSession(), L.PROG_BASE_SESSION end

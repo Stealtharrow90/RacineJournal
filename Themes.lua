@@ -238,7 +238,7 @@ function ns.styliserOnglets(onglets, actif)
       p.accent:SetPoint("TOPLEFT", p.bord, "TOPLEFT", 0, 0)
       p.accent:SetPoint("TOPRIGHT", p.bord, "TOPRIGHT", 0, 0)
       p.bord.racine, p.fond.racine, p.accent.racine = true, true, true
-      if b.SetHighlightTexture then b:SetHighlightTexture("Interface\Buttons\WHITE8X8", "ADD") end
+      if b.SetHighlightTexture then b:SetHighlightTexture(BLANC, "ADD") end
       local h = b.GetHighlightTexture and b:GetHighlightTexture()
       if h then h:SetVertexColor(1, 1, 1, 0.06); h.racine = true end
     end

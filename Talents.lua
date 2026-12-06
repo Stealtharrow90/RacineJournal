@@ -195,9 +195,16 @@ function T.plan()
   return plan
 end
 
+-- Message quand l'arbre est illisible : avant le niveau 10, le jeu n'a souvent pas
+-- encore d'arbre actif ; ce n'est pas que le système manque.
+function T.messageSansArbre()
+  if C_ClassTalents and (UnitLevel("player") or 0) < PREMIER_NIVEAU then return L.TAL_LOW_LEVEL end
+  return L.TAL_NO_API
+end
+
 function T.importer(chaine, nom)
   local arbre = T.arbreActuel()
-  if not arbre then return nil, L.TAL_NO_API end
+  if not arbre then return nil, T.messageSansArbre() end
   local r, erreur = T.decoder(chaine, arbre.ordre)
   if not r then return nil, erreur end
   if not memeEmpreinte(r.hash, arbre.hash) then return nil, L.TAL_ERR_TREE end
@@ -269,9 +276,9 @@ end
 
 -- Lignes pour l'accueil et les nouveautés : points à placer maintenant, puis le suivant.
 function T.conseils(niveau, pointsLibres)
-  local plan, arbre = T.plan(), nil
+  local plan = T.plan()
   if not plan then return nil end
-  arbre = T.arbreActuel()
+  local arbre = T.arbreActuel()
   if not arbre then return nil end
   local _, prochain = T.progression(plan, arbre)
   local c = {}
@@ -315,7 +322,7 @@ local FLECHE = "|TInterface\\ChatFrame\\ChatFrameExpandArrow:14:14:0:0|t"
 
 function T.texte()
   local arbre = T.arbreActuel()
-  if not arbre then return L.TAL_NO_API end
+  if not arbre then return T.messageSansArbre() end
   local plan = T.plan()
   if not plan then return L.TAL_NONE end
 
@@ -541,7 +548,7 @@ end
 function T.peutAjouter(sequence, id, arbre, s)
   local n, place = arbre.noeuds[id], s.noeuds[id]
   if not n or not place then return false, L.PLAN_ERR_UNKNOWN end
-  local rangs, total, parColonne = {}, 0, {}
+  local rangs, total = {}, 0
   for _, p in ipairs(sequence) do
     rangs[p] = (rangs[p] or 0) + 1
     total = total + 1
@@ -618,11 +625,10 @@ end
 
 -- Enregistre une séquence du planificateur comme plan du personnage.
 function T.enregistrerManuel(sequence, nom, arbre)
-  local cible, ordre, vus = {}, {}, {}
+  local cible, ordre = {}, {}
   for _, id in ipairs(sequence) do
     cible[id] = (cible[id] or 0) + 1
     table.insert(ordre, { id = id, rang = cible[id] })
-    vus[id] = true
   end
   local hash
   if arbre.hash then

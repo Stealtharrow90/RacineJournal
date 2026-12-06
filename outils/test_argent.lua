@@ -98,3 +98,70 @@ for _, cas in ipairs({ { 25500, 25810 }, { 20000, 31000 }, { 100000, 900000 }, {
   verifier(ok, "axe " .. cas[1] .. "→" .. cas[2] .. " : " .. texte)
 end
 print(echecs == 0 and "TOUT EST BON (axe compris)" or (echecs .. " ÉCHEC(S)"))
+
+-- 3. Total du compte : le balayage en un passage (2026-12-06) donne exactement le même
+-- résultat que l'ancien calcul direct, sur des historiques tirés au hasard.
+local function totalDirect(persos, debut, fin)
+  local instants, vus = { debut, fin }, {}
+  for _, p in pairs(persos) do
+    for _, pt in ipairs(p.points) do
+      if pt[1] > debut and pt[1] < fin and not vus[pt[1]] then vus[pt[1]] = true; table.insert(instants, pt[1]) end
+    end
+  end
+  table.sort(instants)
+  local s = {}
+  for _, t in ipairs(instants) do
+    local total, connu = 0, false
+    for _, p in pairs(persos) do
+      local v
+      for _, pt in ipairs(p.points) do if pt[1] <= t then v = pt[2] else break end end
+      if v then total, connu = total + v, true end
+    end
+    if connu then table.insert(s, { t, total }) end
+  end
+  return s
+end
+math.randomseed(42)
+local identiques = true
+for _ = 1, 200 do
+  local persos = {}
+  for k = 1, math.random(1, 6) do
+    local pts, t = {}, math.random(0, 500)
+    for _ = 1, math.random(0, 40) do
+      t = t + math.random(1, 50)
+      table.insert(pts, { t, math.random(0, 1000000) })
+    end
+    persos["P" .. k] = { points = pts }
+  end
+  local debut, fin = math.random(0, 800), 0
+  fin = debut + math.random(1, 1500)
+  local a, b = A.serieCompte(persos, debut, fin), totalDirect(persos, debut, fin)
+  if #a ~= #b then identiques = false end
+  for i = 1, math.min(#a, #b) do
+    if a[i][1] ~= b[i][1] or a[i][2] ~= b[i][2] then identiques = false end
+  end
+end
+verifier(identiques, "total du compte : même résultat que le calcul direct (200 tirages)")
+-- Rapidité : 10 personnages × 1 500 points chacun.
+local gros = {}
+for k = 1, 10 do
+  local pts = {}
+  for i = 1, 1500 do table.insert(pts, { i * 60 + k, i * 100 }) end
+  gros["P" .. k] = { points = pts }
+end
+local t0 = os.clock()
+local serie = A.serieCompte(gros, 0, 1501 * 60)
+local duree = os.clock() - t0
+verifier(#serie > 10000 and duree < 0.5, string.format("total du compte rapide : %d points en %.3f s", #serie, duree))
+
+-- 4. Bilan : une session interrompue (pas de ligne F) ne compte pas comme session.
+local bilan = ns.bilan({
+  "2026-11-28 10:00 S niv19 xp10% ilvl9 1po0pa0pc Darnassus",
+  "2026-11-28 10:05 E Mains: - > Gants (9)",            -- jeu planté : pas de F
+  "2026-11-28 14:00 S niv19 xp20% ilvl9 1po0pa0pc Darnassus",
+  "2026-11-28 15:00 F 1h00 q3 m0 +0po50pa0pc ilvl9",
+  "2026-11-29 09:00 S niv20 xp5% ilvl9 1po50pa0pc Darnassus",
+})
+verifier(bilan and bilan.sessions == 1 and bilan.minutes == 60 and #bilan.pieces == 1,
+  "bilan : session plantée ignorée, ses objets gardés")
+print(echecs == 0 and "TOUT EST BON (corrections du 2026-12-06 comprises)" or (echecs .. " ÉCHEC(S)"))

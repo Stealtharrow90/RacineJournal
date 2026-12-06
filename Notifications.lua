@@ -3,7 +3,7 @@
 --   1. une petite fenêtre surgissante en haut de l'écran (cliquable, disparaît seule) ;
 --   2. un halo qui pulse et un compteur sur le bouton de la mini-carte ;
 --   3. une section « Nouveau » en tête de l'accueil.
--- Elles restent « non lues » jusqu'à la fermeture de la fenêtre de Racine Journal,
+-- Elles restent « non lues » jusqu'à la fermeture de la fenêtre de l'addon,
 -- et survivent à la déconnexion (une vente de la veille reste visible au retour).
 -- Règle : jamais pour ce qui arrive en continu (or ramassé, XP, butin).
 local _, ns = ...
@@ -89,6 +89,17 @@ local function montrerSurgissante(texte, icone)
   surgissante:SetHeight(math.max(52, (surgissante.texte:GetStringHeight() or 14) + 34))
   surgissante:Show()
   surgissante.fondu:Play()
+  -- Cliquable pendant ses 6 s d'affichage ; pendant le fondu, elle laisse passer les
+  -- clics vers ce qu'il y a dessous. Le jeton évite qu'un ancien minuteur coupe la
+  -- souris d'une fenêtre surgissante plus récente.
+  surgissante:EnableMouse(true)
+  local jeton = {}
+  surgissante.jeton = jeton
+  if C_Timer and C_Timer.After then
+    C_Timer.After(6, function()
+      if surgissante.jeton == jeton then surgissante:EnableMouse(false) end
+    end)
+  end
   if ns.options.son and PlaySound then
     pcall(PlaySound, (SOUNDKIT and SOUNDKIT.TELL_MESSAGE) or 3081)
   end

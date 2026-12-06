@@ -55,19 +55,47 @@ local function versionAddon()
   return v
 end
 
+-- BugGrabber (addon BugSack) s'installe avant tous les autres et empêche ensuite de
+-- remplacer le gestionnaire d'erreurs : notre capture ne reçoit alors rien. On lit donc
+-- aussi ses erreurs à lui, en ne gardant que celles de nos fichiers. Lecture prudente
+-- (pcall, champs vérifiés) : le format interne de BugGrabber peut changer.
+local function erreursBugGrabber()
+  local liste = {}
+  local bg = _G.BugGrabber
+  if type(bg) ~= "table" or type(bg.GetDB) ~= "function" then return liste end
+  local ok, db = pcall(bg.GetDB, bg)
+  if not ok or type(db) ~= "table" then return liste end
+  for _, e in ipairs(db) do
+    local message = type(e) == "table" and e.message
+    local trace = type(e) == "table" and e.stack
+    local nous = (type(message) == "string" and message:find("RacineJournal[\\/]"))
+      or (type(trace) == "string" and trace:find("RacineJournal[\\/]"))
+    if nous and type(message) == "string" then
+      local n = tonumber(e.counter)
+      table.insert(liste, { quand = tostring(e.time or "?"), message = message:sub(1, 400),
+        fois = (n and n > 1) and n or nil })
+    end
+  end
+  -- Les 5 plus récentes suffisent (le rapport n'en montre pas plus).
+  while #liste > 5 do table.remove(liste, 1) end
+  return liste
+end
+
 function R.texte()
   local l = {}
   table.insert(l, "**" .. L.ADDON_NAME .. " " .. versionAddon() .. "**")
   local versionJeu, build, _, interface = "", "", nil, ""
   if GetBuildInfo then versionJeu, build, _, interface = GetBuildInfo() end
-  table.insert(l, string.format("Jeu : %s (%s, interface %s) · %s", tostring(versionJeu), tostring(build),
+  table.insert(l, string.format(L.BUG_GAME, tostring(versionJeu), tostring(build),
     tostring(interface), GetLocale and GetLocale() or "?"))
   local classe = UnitClass and UnitClass("player") or "?"
-  table.insert(l, string.format("Personnage : %s niveau %s · style %s", tostring(classe),
+  table.insert(l, string.format(L.BUG_CHARACTER, tostring(classe),
     tostring(UnitLevel and UnitLevel("player") or "?"), select(2, ns.theme())))
   table.insert(l, L.BUG_WHAT)
   table.insert(l, "")
-  local erreurs = RacineJournalOptions and RacineJournalOptions.erreurs or {}
+  local erreurs = {}
+  for _, e in ipairs(RacineJournalOptions and RacineJournalOptions.erreurs or {}) do table.insert(erreurs, e) end
+  for _, e in ipairs(erreursBugGrabber()) do table.insert(erreurs, e) end
   if #erreurs == 0 then
     table.insert(l, L.BUG_NO_ERROR)
   else

@@ -112,32 +112,82 @@ local function normaliser(zone)
 end
 
 -- Premier bout de texte d'une note, sans retour à la ligne, pour un titre court.
+-- longueur = nombre de caractères visibles. On avance morceau par morceau : un lien
+-- d'objet compte pour son nom et ne se coupe jamais ; un code de couleur ne compte pas ;
+-- une lettre accentuée (2 octets ou plus en UTF-8) reste entière.
 local function apercu(texte, longueur)
   texte = tostring(texte or ""):gsub("\n", " ")
-  if #texte <= (longueur or 60) then return texte end
-  -- Ne pas couper au milieu d'un lien d'objet : on coupe avant le premier lien trop loin.
-  local coupe = texte:sub(1, longueur):match("^(.*)|c[^|]*|H[^|]*$") or texte:sub(1, longueur)
-  return coupe .. "…"
+  longueur = longueur or 60
+  local i, visibles, morceaux = 1, 0, {}
+  while i <= #texte do
+    local _, fin, nom = texte:find("^|c[^|]*|H.-|h%[(.-)%]|h|r", i)
+    if not fin then _, fin, nom = texte:find("^|H.-|h%[(.-)%]|h", i) end
+    local largeur
+    if fin then
+      largeur = #nom:gsub("[\128-\191]", "") -- caractères du nom, pas ses octets
+    else
+      _, fin = texte:find("^|c%x%x%x%x%x%x%x%x", i)
+      if not fin then _, fin = texte:find("^|cn[^:|]*:", i) end
+      if not fin then _, fin = texte:find("^|r", i) end
+      if fin then
+        largeur = 0
+      else
+        -- Une lettre : l'octet de tête, suivi de ses octets de continuation.
+        _, fin = texte:find("^[%z\1-\127\192-\255][\128-\191]*", i)
+        fin = fin or i
+        largeur = 1
+      end
+    end
+    if visibles + largeur > longueur then
+      return table.concat(morceaux) .. "|r…"
+    end
+    table.insert(morceaux, texte:sub(i, fin))
+    visibles = visibles + largeur
+    i = fin + 1
+  end
+  return texte
+end
+N.apercu = apercu -- pour les tests
+
+-- Rappels déjà sonnés pendant la session de jeu. Gardés dans db.session, qui survit à
+-- un /reload (sinon chaque /reload refait sonner les rappels de zone) et repart de zéro
+-- à chaque connexion.
+local function dejaSonnes()
+  if ns.db and ns.db.session then
+    ns.db.session.rappels = ns.db.session.rappels or {}
+    return ns.db.session.rappels
+  end
+  return declenchesSession
+end
+
+-- Personnage connecté, pour les rappels de niveau des notes communes au compte.
+local function clePerso()
+  return (UnitName("player") or "?") .. "-" .. (GetRealmName and GetRealmName() or "")
 end
 
 -- Un événement du jeu (type de rappel, valeur) : sonne les notes concernées.
 function N.declencher(typeRappel, valeur)
   if not ns.db then return end
+  local sonnes = dejaSonnes()
   for _, note in ipairs(N.toutes()) do
     local r = note.rappel
     if r and r.type == typeRappel and not (note.pensebete and note.coche) then
-      local sonne = false
+      local sonne
       if typeRappel == "zone" then
         sonne = normaliser(valeur) ~= "" and normaliser(valeur) == normaliser(r.valeur)
       elseif typeRappel == "niveau" then
-        sonne = tonumber(valeur) and tonumber(r.valeur) and tonumber(valeur) >= tonumber(r.valeur) and not r.fait
-        if sonne then r.fait = true end -- un rappel de niveau ne sonne qu'une fois
+        -- Une fois par personnage : une note commune doit sonner sur chacun d'eux.
+        -- (r.fait = ancien format, une seule fois pour tout le compte.)
+        r.faits = r.faits or {}
+        local dejaFait = r.fait or r.faits[clePerso()]
+        sonne = tonumber(valeur) and tonumber(r.valeur) and tonumber(valeur) >= tonumber(r.valeur) and not dejaFait
+        if sonne then r.faits[clePerso()] = true end
       else
         sonne = true
       end
       local cle = note.id .. ":" .. typeRappel
-      if sonne and (typeRappel == "niveau" or not declenchesSession[cle]) then
-        declenchesSession[cle] = true
+      if sonne and (typeRappel == "niveau" or not sonnes[cle]) then
+        sonnes[cle] = true
         ns.notifs.ajouter(L.NOTE_REMINDER .. " " .. apercu(note.texte, 80), ICONE, "note" .. note.id)
       end
     end
@@ -329,23 +379,37 @@ local function creerEditeur()
   end)
 
   -- Maj+clic sur un objet (sacs, bulle, butin…) pendant la saisie : le lien entre dans la note.
-  -- Le jeu appelle une fonction qui colle le lien dans une zone de saisie active (le chat…)
-  -- et, si elle répond « non collé », ouvre « scinder la pile ». On passe devant elle : si
-  -- la note a le focus, on colle le lien et on répond « collé ». Sinon, rien ne change.
-  -- Deux noms selon la version du jeu : ChatEdit_InsertLink et ChatFrameUtil.InsertLink.
-  local function passerDevant(tableau, nom)
-    local original = tableau and tableau[nom]
-    if type(original) ~= "function" then return end
-    tableau[nom] = function(lien, ...)
-      if lien and e:IsShown() and e.saisie:HasFocus() then
-        e.saisie:Insert(lien)
-        return true
-      end
-      return original(lien, ...)
+  -- Le jeu appelle une fonction qui colle le lien dans une zone de saisie active (le chat…).
+  -- On ne la remplace pas (remplacer une fonction de Blizzard « contamine » son code
+  -- sécurisé et peut faire bloquer des actions en combat, l'addon étant désigné coupable) :
+  -- on s'accroche après elle (hooksecurefunc), sans rien changer à ce qu'elle fait.
+  -- Deux noms selon la version du jeu : ChatEdit_InsertLink et ChatFrameUtil.InsertLink ;
+  -- l'un peut appeler l'autre, d'où le filtre contre un double collage dans la même image.
+  local dernierLien, dernierInstant
+  local function noteActive() return e:IsShown() and e.saisie:HasFocus() end
+  local function apresInsertion(lien)
+    if type(lien) ~= "string" or not noteActive() then return end
+    local instant = GetTime and GetTime() or 0
+    if lien == dernierLien and instant == dernierInstant then return end
+    dernierLien, dernierInstant = lien, instant
+    e.saisie:Insert(lien)
+  end
+  if hooksecurefunc then
+    if type(_G.ChatEdit_InsertLink) == "function" then hooksecurefunc("ChatEdit_InsertLink", apresInsertion) end
+    if type(ChatFrameUtil) == "table" and type(ChatFrameUtil.InsertLink) == "function" then
+      hooksecurefunc(ChatFrameUtil, "InsertLink", apresInsertion)
+    end
+    -- La fonction du jeu répond « non collé » (aucun chat ouvert) : pour une pile, le jeu
+    -- ouvre alors « scinder la pile ». Pendant la saisie d'une note, on la referme aussitôt.
+    local function fermerScinder()
+      if noteActive() and StackSplitFrame and StackSplitFrame.Hide then StackSplitFrame:Hide() end
+    end
+    if StackSplitFrame and type(StackSplitFrame.OpenStackSplitFrame) == "function" then
+      hooksecurefunc(StackSplitFrame, "OpenStackSplitFrame", fermerScinder)
+    elseif type(_G.OpenStackSplitFrame) == "function" then
+      hooksecurefunc("OpenStackSplitFrame", fermerScinder)
     end
   end
-  passerDevant(_G, "ChatEdit_InsertLink")
-  passerDevant(ChatFrameUtil, "InsertLink")
   e:Hide()
   return e
 end

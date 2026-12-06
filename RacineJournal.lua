@@ -1,4 +1,4 @@
--- Racine Journal : historique compact du personnage, une ligne par événement.
+-- Racine : Carnet de route — historique compact du personnage, une ligne par événement.
 -- Le jeu écrit RacineJournalDB dans SavedVariables à la déconnexion ou après un /reload.
 --
 -- Format d'une ligne : "AAAA-MM-JJ HH:MM CODE texte" (format stable : d'autres outils le lisent)
@@ -98,6 +98,13 @@ local function noter(code, texte)
   while #db.log > MAX_LIGNES do
     table.remove(db.log, 1)
   end
+end
+
+-- Appelle f sans laisser une erreur interrompre la suite : l'erreur est quand même
+-- signalée (affichage du jeu, capture pour /rj bug), mais les étapes suivantes ont lieu.
+local function sur(f, ...)
+  local ok, erreur = pcall(f, ...)
+  if not ok and geterrorhandler then geterrorhandler()(erreur) end
 end
 
 local function enregistrer(evenement)
@@ -462,33 +469,46 @@ cadre:SetScript("OnEvent", function(self, evenement, ...)
 
   elseif evenement == "PLAYER_ENTERING_WORLD" then
     local connexion, rechargement = ...
-    if rechargement then
+    if connexion then
+      -- Nouvelle connexion : la session précédente est close (ligne F écrite à la
+      -- déconnexion, ou jeu planté). Rien ne doit plus la prolonger ni retirer sa ligne F,
+      -- même si un /reload arrive avant que la nouvelle session ait commencé.
+      db.session, db.dernierF = nil, nil
+    elseif rechargement then
       -- /reload : la session continue ; on retire la ligne F écrite juste avant.
-      if db.dernierF and db.dernierF == #db.log then table.remove(db.log) end
+      if db.session and db.dernierF and db.dernierF == #db.log then table.remove(db.log) end
       db.dernierF = nil
-    elseif not connexion then
+    else
       return -- simple changement de zone
     end
+    -- /reload dans les toutes premières secondes, avant la ligne S : la session n'a pas
+    -- encore commencé, on la démarre comme à une connexion.
+    local nouvelleSession = connexion or not db.session
     -- Attendre que le jeu ait chargé zone, objets et talents.
     -- Début de session : attendre que la zone précise soit connue (sinon le jeu
     -- donne le continent, « Kalimdor »), jusqu'à 5 essais espacés de 2 s.
     -- Vérifications après la ligne S, pour que S reste la première ligne de la session.
+    -- Chaque étape est protégée (sur) : une erreur dans l'une n'empêche pas les autres.
     local function verifications()
-      verifierEquipement(next(db.equip) == nil)
-      verifierTalents()
-      verifierMetiers()
+      sur(ns.argent.charger)
+      sur(ns.progression.charger)
+      sur(verifierEquipement, next(db.equip) == nil)
+      sur(verifierTalents)
+      sur(verifierMetiers)
       pret = true
-      ns.majBoutonCarte() -- tous les addons sont chargés : LibDBIcon peut venir d'un autre
-      ns.notifs.initialiser()
-      ns.talents.verifierConnexion()
+      sur(ns.majBoutonCarte) -- tous les addons sont chargés : LibDBIcon peut venir d'un autre
+      sur(ns.notifs.initialiser)
+      sur(ns.talents.verifierConnexion)
       -- Rappels des notes : à la connexion (pas après un /reload), et la zone d'arrivée.
-      if connexion then ns.notes.declencher("connexion") end
-      ns.notes.declencher("zone", GetZoneText and GetZoneText() or "")
-      ns.argent.charger()
-      ns.argent.noter(GetMoney(), connexion) -- un point à chaque connexion
-      ns.progression.charger()
-      ns.progression.demarrer()
-      ns.personnages.releve()
+      -- Niveau : un rappel déjà atteint (niveau gagné hors de l'addon) sonne aussi.
+      if connexion then
+        sur(ns.notes.declencher, "connexion")
+        sur(ns.notes.declencher, "niveau", UnitLevel("player"))
+      end
+      sur(ns.notes.declencher, "zone", GetZoneText and GetZoneText() or "")
+      sur(ns.argent.noter, GetMoney(), connexion) -- un point à chaque connexion
+      sur(ns.progression.demarrer)
+      sur(ns.personnages.releve)
       -- Fenêtre d'accueil à la connexion (pas après un /reload), 2 s plus tard.
       -- Toute première connexion (pour le compte) : l'assistant de bienvenue à la place.
       if (connexion or rechargement) and not options.bienvenueFaite then -- aussi après un /reload
@@ -502,21 +522,22 @@ cadre:SetScript("OnEvent", function(self, evenement, ...)
       if zone == "" and essai < 5 then
         apresDelai(2, function() demarrer(essai + 1) end)
       else
-        debutSession()
+        sur(debutSession)
         verifications()
       end
     end
     apresDelai(3, function()
-      if connexion then demarrer(1) else verifications() end
+      if nouvelleSession then demarrer(1) else verifications() end
     end)
 
   elseif not pret then
     return -- avant la fin de la connexion, on ignore le reste
 
   elseif evenement == "PLAYER_LOGOUT" then
-    ns.progression.compter() -- temps de jeu jusqu'à la déconnexion
-    ns.personnages.releve(true) -- heure de déconnexion seulement (valeurs du jeu fausses ici)
-    finSession()
+    -- La ligne F d'abord : c'est la donnée la plus précieuse. Chaque appel est protégé.
+    sur(finSession)
+    sur(ns.progression.compter) -- temps de jeu jusqu'à la déconnexion
+    sur(ns.personnages.releve, true) -- heure de déconnexion seulement (valeurs du jeu fausses ici)
 
   elseif evenement == "PLAYER_LEVEL_UP" then
     noter("N", tostring((...)))
@@ -533,8 +554,10 @@ cadre:SetScript("OnEvent", function(self, evenement, ...)
     ns.progression.mort()
 
   elseif evenement == "PLAYER_MONEY" then
+    -- Pendant le jeu, la valeur est fiable, zéro compris (tout dépensé). Seule la
+    -- déconnexion renvoie un 0 faux, et finSession n'interroge pas le jeu.
     local argent = GetMoney()
-    if db.session and argent and argent > 0 then db.session.orActuel = argent end
+    if db.session and argent then db.session.orActuel = argent end
     if argent then ns.argent.noter(argent) end
 
   elseif evenement == "PLAYER_EQUIPMENT_CHANGED" then
@@ -586,7 +609,7 @@ cadre:SetScript("OnEvent", function(self, evenement, ...)
     ns.encheres.miseAJour()
 
   elseif evenement == "CHAT_MSG_SYSTEM" then
-    ns.encheres.messageSysteme((...) or "")
+    ns.encheres.messageSysteme((...)) -- peut être une valeur secrète : Encheres.lua vérifie
   end
 end)
 

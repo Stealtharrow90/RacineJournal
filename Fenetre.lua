@@ -1,5 +1,5 @@
--- Fenêtre de Racine Journal : en-tête (portrait, niveau, barre d'XP) et trois onglets :
--- Accueil (à faire maintenant, bilan, plan), Journal (filtrable), Hôtel de vente.
+-- Fenêtre principale de Racine : Carnet de route : en-tête (portrait, niveau, barre
+-- d'XP) et huit onglets (liste ONGLETS ci-dessous).
 local _, ns = ...
 local L = ns.L
 
@@ -37,16 +37,23 @@ local function pointsTalentLibres()
   if UnitCharacterPoints then return UnitCharacterPoints("player") end
 end
 
+-- Places des sacs ordinaires (sac à dos et sacs 1 à 4). Les sacs de métier (herbes,
+-- minerai…) ne prennent que certains objets : leurs places libres fausseraient
+-- l'alerte « sacs presque pleins ». Le jeu donne leur type (0 = sac ordinaire).
 function ns.placesSacs()
   local libres, total = 0, 0
   for sac = 0, 4 do
-    local l, t
+    local l, typeSac, t
     if C_Container and C_Container.GetContainerNumFreeSlots then
-      l, t = C_Container.GetContainerNumFreeSlots(sac), C_Container.GetContainerNumSlots(sac)
+      l, typeSac = C_Container.GetContainerNumFreeSlots(sac)
+      t = C_Container.GetContainerNumSlots(sac)
     elseif GetContainerNumFreeSlots then
-      l, t = GetContainerNumFreeSlots(sac), GetContainerNumSlots(sac)
+      l, typeSac = GetContainerNumFreeSlots(sac)
+      t = GetContainerNumSlots(sac)
     end
-    libres, total = libres + (l or 0), total + (t or 0)
+    if typeSac == nil or typeSac == 0 then
+      libres, total = libres + (l or 0), total + (t or 0)
+    end
   end
   return libres, total
 end
@@ -87,8 +94,7 @@ local function conseilsDuPlan(niveau, points)
     end
     if #aPlacer > 0 then table.insert(c, string.format(L.PLAN_PLACE, table.concat(aPlacer, ", "))) end
   end
-  if ns.talents.plan() then
-    -- déjà traité ci-dessus
+  if ns.talents.plan() then -- luacheck: ignore 542 (talents du plan importé : déjà traités ci-dessus)
   elseif niveau >= (p.fin or 60) then
     table.insert(c, string.format(L.PLAN_DONE, niveau))
   elseif p.talents and p.talents[niveau + 1] then
@@ -307,7 +313,7 @@ local function majEnTete()
   f.infos:SetText(string.format(L.HEADER_INFO, UnitLevel("player"), nomClasse or "", zone()))
 
   local xpMax = UnitXPMax("player") or 0
-  if xpMax <= 0 then
+  if ns.auNiveauMax() then
     f.barreRepos:SetMinMaxValues(0, 1); f.barreRepos:SetValue(1)
     f.barreXP:SetMinMaxValues(0, 1); f.barreXP:SetValue(1)
     f.texteXP:SetText(L.MAX_LEVEL)

@@ -91,11 +91,17 @@ end
 
 -- Séries ---------------------------------------------------------------------------
 
--- Valeur d'une liste de points à l'instant t (dernier point connu), ou nil.
+-- Valeur d'une liste de points (triée par date) à l'instant t : dernier point connu,
+-- ou nil. Recherche par dichotomie : appelée à chaque image pendant le survol.
 local function valeurA(points, t)
-  local v
-  for _, p in ipairs(points) do
-    if p[1] <= t then v = p[2] else break end
+  local bas, haut, v = 1, #points, nil
+  while bas <= haut do
+    local milieu = math.floor((bas + haut) / 2)
+    if points[milieu][1] <= t then
+      v, bas = points[milieu][2], milieu + 1
+    else
+      haut = milieu - 1
+    end
   end
   return v
 end
@@ -126,14 +132,27 @@ function A.serieCompte(persos, debut, fin)
     end
   end
   table.sort(instants)
-  local s = {}
+  -- Balayage en un seul passage : un curseur par personnage avance avec le temps, et
+  -- le total change de la différence (ancienne → nouvelle valeur). Sans cela, chaque
+  -- instant relisait tout l'historique de chaque personnage : des millions de tours
+  -- après quelques mois de jeu avec plusieurs personnages.
+  local curseurs = {}
+  for _, p in pairs(persos) do
+    if #p.points > 0 then table.insert(curseurs, { points = p.points, k = 0 }) end
+  end
+  local s, total, connus = {}, 0, 0
   for _, t in ipairs(instants) do
-    local total, connu = 0, false
-    for _, p in pairs(persos) do
-      local v = valeurA(p.points, t)
-      if v then total, connu = total + v, true end
+    for _, c in ipairs(curseurs) do
+      local suivant = c.points[c.k + 1]
+      while suivant and suivant[1] <= t do
+        c.k = c.k + 1
+        if c.valeur == nil then connus = connus + 1 else total = total - c.valeur end
+        c.valeur = suivant[2]
+        total = total + c.valeur
+        suivant = c.points[c.k + 1]
+      end
     end
-    if connu then table.insert(s, { t, total }) end
+    if connus > 0 then table.insert(s, { t, total }) end
   end
   return s
 end
@@ -413,7 +432,6 @@ function A.creerGraphique(parent)
   fond:SetColorTexture(cf[1], cf[2], cf[3], cf[4]) -- voile de la zone, selon le style
   g.etiquettesY = {}
   for i = 1, 5 do
-    local y = (i - 1) / 4
     local ligne = g.zone:CreateTexture(nil, "BORDER")
     local cg = ns.theme().graphique
     local cl = cg and cg.grille or { 1, 1, 1, 0.08 }

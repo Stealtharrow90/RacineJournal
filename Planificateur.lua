@@ -33,7 +33,7 @@ local function erreur(texte)
   if UIErrorsFrame and UIErrorsFrame.AddMessage then
     UIErrorsFrame:AddMessage(texte, 1, 0.2, 0.2)
   else
-    print("Racine : " .. texte)
+    print(L.ADDON_NAME .. " — " .. texte)
   end
 end
 
@@ -244,9 +244,22 @@ end
 -- Ouvre le planificateur, prérempli avec le plan actuel s'il respecte les règles.
 function T.ouvrirPlanificateur()
   arbre = T.arbreActuel()
-  if not arbre then print(L.TAL_NO_API) return end
+  if not arbre then print(T.messageSansArbre()) return end
   structure = T.structure(arbre)
-  if not fenetre then fenetre = creerFenetre() end
+  -- Les boutons sont faits pour un ensemble de nœuds : s'il a changé depuis la dernière
+  -- ouverture (arbre lu incomplet, mise à jour du jeu), on refait la fenêtre.
+  local ids = {}
+  for id in pairs(structure.noeuds) do table.insert(ids, id) end
+  table.sort(ids)
+  local signature = table.concat(ids, ",")
+  if fenetre and fenetre.signature ~= signature then
+    fenetre:Hide()
+    fenetre, boutons = nil, {}
+  end
+  if not fenetre then
+    fenetre = creerFenetre()
+    fenetre.signature = signature
+  end
   sequence = {}
   local plan = T.plan()
   if plan then
