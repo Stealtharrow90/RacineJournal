@@ -392,6 +392,11 @@ local function creerEditeur()
     local instant = GetTime and GetTime() or 0
     if lien == dernierLien and instant == dernierInstant then return end
     dernierLien, dernierInstant = lien, instant
+    -- Maj+clic juste après un mot : sans espace, l'objet se collerait au texte
+    -- (« partir[Flèche] »). On en ajoute une si le caractère d'avant n'en est pas une.
+    local curseur = e.saisie.GetCursorPosition and e.saisie:GetCursorPosition() or 0
+    local avant = curseur > 0 and (e.saisie:GetText() or ""):sub(curseur, curseur) or ""
+    if avant ~= "" and avant ~= " " and avant ~= "\n" then e.saisie:Insert(" ") end
     e.saisie:Insert(lien)
   end
   if hooksecurefunc then
