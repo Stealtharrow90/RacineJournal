@@ -1,5 +1,9 @@
 # Racine : Carnet de route (Racine: Adventure Log)
 
+> Your adventure log for Azeroth: log in and see what you did last session and what's next. Talent planner, reminders, gold, auctions and all your characters at a glance.
+>
+> Ton carnet de route dans Azeroth : en te connectant, tu vois ce que tu as fait la veille et ce qui t'attend. Talents planifiés, pense-bêtes avec rappels, or, enchères et tous tes personnages d'un coup d'œil.
+
 **English** — An adventure log for World of Warcraft: Forever. At login: what to do now and a recap of your last play day. Plus a talent planner (click your talents in leveling order, or import a talent string), gold and progress charts, auction tracking, notes with reminders at the right moment, and all your characters at a glance. Three window styles (Parchment, Classic, Clean dark). English and French.
 
 **Français** — Un carnet de route pour World of Warcraft: Forever. À la connexion : ce qu'il y a à faire maintenant et le bilan de ta dernière journée de jeu. Et aussi un planificateur de talents (clique tes talents dans l'ordre du leveling, ou importe une chaîne de talents), les courbes de l'or et de la progression, le suivi des enchères, des notes avec rappels au bon moment, et tous tes personnages d'un coup d'œil. Trois styles de fenêtres (Parchemin, Classique, Sombre épuré). Anglais et français.

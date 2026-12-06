@@ -1,8 +1,8 @@
 ## Interface: 16001
 ## Title: Racine: Adventure Log
 ## Title-frFR: Racine : Carnet de route
-## Notes: Your adventure log: recap of your last play day, journal, talent planner, gold and progress charts, auction tracking and all your characters at a glance.
-## Notes-frFR: Ton carnet de route : bilan de ta dernière journée de jeu, journal, planificateur de talents, courbes de l'or et de progression, suivi des enchères et tous tes personnages d'un coup d'œil.
+## Notes: Your adventure log for Azeroth: log in and see what you did last session and what's next. Talent planner, reminders, gold, auctions and all your characters at a glance.
+## Notes-frFR: Ton carnet de route dans Azeroth : en te connectant, tu vois ce que tu as fait la veille et ce qui t'attend. Talents planifiés, pense-bêtes avec rappels, or, enchères et tous tes personnages d'un coup d'œil.
 ## Version: @project-version@
 ## X-License: GPL-3.0-or-later
 ## IconTexture: Interface\AddOns\RacineJournal\racine
