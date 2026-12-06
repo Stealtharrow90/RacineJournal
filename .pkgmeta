@@ -11,3 +11,4 @@ externals:
 # Fichiers hors jeu : jamais dans le paquet publié.
 ignore:
   - outils
+  - media

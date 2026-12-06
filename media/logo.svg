@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+ <defs>
+  <linearGradient id="fond" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c2a48"/><stop offset="1" stop-color="#0e1628"/></linearGradient>
+  <linearGradient id="terre" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5e4330"/><stop offset="1" stop-color="#3a281b"/></linearGradient>
+  <clipPath id="disque"><circle cx="512" cy="512" r="452"/></clipPath>
+  <clipPath id="feuillage">
+   <circle cx="512" cy="300" r="175"/><circle cx="370" cy="350" r="145"/><circle cx="654" cy="350" r="145"/>
+   <circle cx="300" cy="470" r="120"/><circle cx="724" cy="470" r="120"/><circle cx="430" cy="500" r="135"/><circle cx="594" cy="500" r="135"/>
+  </clipPath>
+ </defs>
+ <circle cx="512" cy="512" r="490" fill="#3b2a12"/>
+ <circle cx="512" cy="512" r="472" fill="#c9a24a"/>
+ <g clip-path="url(#disque)">
+  <rect width="1024" height="1024" fill="url(#fond)"/>
+  <rect y="690" width="1024" height="400" fill="url(#terre)"/>
+  <rect y="690" width="1024" height="10" fill="#2a1c12" opacity=".6"/>
+  <g stroke="#e0b070" stroke-width="20" stroke-linecap="round" fill="none">
+   <path d="M512 700 C 500 780, 420 830, 300 880"/>
+   <path d="M512 700 C 520 790, 620 840, 740 870"/>
+   <path d="M512 700 C 480 800, 440 900, 420 980"/>
+   <path d="M512 700 C 540 800, 590 900, 610 990"/>
+   <path d="M512 700 C 505 820, 512 900, 512 1000"/>
+   <path d="M470 760 C 400 760, 300 760, 200 800"/>
+   <path d="M556 760 C 640 760, 740 760, 830 790"/>
+   <path d="M380 850 C 340 880, 320 930, 330 980" stroke-width="14"/>
+   <path d="M650 850 C 690 880, 710 930, 700 980" stroke-width="14"/>
+  </g>
+ </g>
+ <path d="M478 520 C 484 600, 470 660, 452 704 L 572 704 C 554 660, 540 600, 546 520 Z" fill="#7a4d27" stroke="#3b2414" stroke-width="12" stroke-linejoin="round"/>
+ <path d="M520 540 C 524 600, 532 650, 548 700" stroke="#9a6638" stroke-width="12" fill="none" stroke-linecap="round"/>
+ <g transform="translate(41,-40) scale(0.92)">
+ <g fill="#1f4a1c">
+  <circle cx="512" cy="300" r="189"/><circle cx="370" cy="350" r="159"/><circle cx="654" cy="350" r="159"/>
+  <circle cx="300" cy="470" r="134"/><circle cx="724" cy="470" r="134"/><circle cx="430" cy="500" r="149"/><circle cx="594" cy="500" r="149"/>
+ </g>
+ <g clip-path="url(#feuillage)">
+  <rect width="1024" height="1024" fill="#3f9e37"/>
+  <rect y="500" width="1024" height="200" fill="#2f7f2a"/>
+  <circle cx="420" cy="250" r="78" fill="#7fd06a" opacity=".85"/>
+  <circle cx="560" cy="200" r="34" fill="#9be083" opacity=".7"/>
+ </g>
+ </g>
+</svg>
