@@ -1,6 +1,6 @@
 # Racine: Adventure Log
 
-## Unreleased
+## 1.0.1
 
 - Self-check after game updates: if a game function the addon needs disappears, a chat message names the affected features once; `/rj check` shows the result at any time, and `/rj bug` includes it.
 - Notes: shift-clicking an item right after a word now adds a space before the link.
