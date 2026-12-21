@@ -238,7 +238,9 @@ local editeur
 
 local function creerEditeur()
   local e = ns.creerCadre("RacineJournalNoteEditeur")
-  e:SetSize(480, 430)
+  -- Hauteur : contenu jusqu'à la 4e rangée de rappels (~390) + boutons (~50) + marge du
+  -- cadre (Parchemin), sinon la dernière rangée touche les boutons.
+  e:SetSize(480, 450 + (ns.theme().marge or 0))
   e:SetPoint("CENTER", 0, 60)
   e:SetFrameStrata("FULLSCREEN_DIALOG")
   e:SetClampedToScreen(true)

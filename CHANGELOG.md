@@ -1,5 +1,15 @@
 # Racine: Adventure Log
 
+## 1.1.1
+
+- Chronicle: fixed an English sentence that showed "{him}" instead of "him"/"her"; two events of the same kind in a row (two deaths) now get different wordings.
+- Demo day card for screenshots: `/rj card demo` (and `/rj card demo en` for English); nothing is written to your log.
+- Pop-up: the window now grows with its text (no more overflow).
+- Talent plan alert no longer comes back after changing the game language.
+- Note editor and Talents tab: last line no longer touches the frame.
+
+Chronique : phrase anglaise corrigée, tournures variées ; carte de démonstration ; fenêtre surgissante, alerte de talents, éditeur de note corrigés.
+
 ## 1.1.0
 
 Your log now remembers and tells your story, without ever revealing what you have not discovered yet.
