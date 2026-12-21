@@ -1,5 +1,17 @@
 # Racine: Adventure Log
 
+## 1.1.0
+
+Your log now remembers and tells your story, without ever revealing what you have not discovered yet.
+
+- **Memories**: first visit to each zone, each death (with the enemy who got you, when known) and your first times: first death, dungeon, raid, flight, mount, rare and epic item. New "Memories" filter in the Journal tab.
+- **Day card** (`/rj card`, or the button in the Journal tab): your day on one page, with a title earned by how you played ("the Reckless", "the Wanderer"…). Ready for a screenshot, or copied for Discord in one click.
+- **Chronicle**: on the day card, the day told in a few sentences. Arrows take you back to earlier days: your log becomes a book to reread.
+- **Discovery mode** (options, off by default): tooltips without quest lines ("Quest: …", "0/5"), and a minimap without quest objective markers. Untick to get the usual display back.
+- A death is no longer counted twice.
+
+Souvenirs (zones, morts, premières fois), carte du jour à partager, chronique de la journée racontée, mode découverte (infobulles et mini-carte sans quête).
+
 ## 1.0.1
 
 - Self-check after game updates: if a game function the addon needs disappears, a chat message names the affected features once; `/rj check` shows the result at any time, and `/rj bug` includes it.

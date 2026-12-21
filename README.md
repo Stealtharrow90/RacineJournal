@@ -4,16 +4,17 @@
 >
 > Ton carnet de route dans Azeroth : en te connectant, tu vois ce que tu as fait la veille et ce qui t'attend. Talents planifiés, pense-bêtes avec rappels, or, enchères et tous tes personnages d'un coup d'œil.
 
-**English** — An adventure log for World of Warcraft: Forever. At login: what to do now and a recap of your last play day. Plus a talent planner (click your talents in leveling order, or import a talent string), gold and progress charts, auction tracking, notes with reminders at the right moment, and all your characters at a glance. Three window styles (Parchment, Classic, Clean dark). English and French.
+**English** — An adventure log for World of Warcraft: Forever that remembers your journey and tells it back, without ever revealing what you have not discovered. Memories (new zones, deaths, first times), a shareable day card, a chronicle of each day in a few sentences, and a discovery mode that hides quest lines from tooltips and quest markers from the minimap. At login: what to do now and a recap of your last play day. Plus a talent planner (click your talents in leveling order, or import a talent string), gold and progress charts, auction tracking, notes with reminders at the right moment, and all your characters at a glance. Three window styles (Parchment, Classic, Clean dark). English and French.
 
-**Français** — Un carnet de route pour World of Warcraft: Forever. À la connexion : ce qu'il y a à faire maintenant et le bilan de ta dernière journée de jeu. Et aussi un planificateur de talents (clique tes talents dans l'ordre du leveling, ou importe une chaîne de talents), les courbes de l'or et de la progression, le suivi des enchères, des notes avec rappels au bon moment, et tous tes personnages d'un coup d'œil. Trois styles de fenêtres (Parchemin, Classique, Sombre épuré). Anglais et français.
+**Français** — Un carnet de route pour World of Warcraft: Forever qui se souvient de ton voyage et te le raconte, sans jamais rien dévoiler de ce que tu n'as pas découvert. Souvenirs (nouvelles zones, morts, premières fois), carte du jour à partager, chronique de chaque journée en quelques phrases, et un mode découverte qui retire les lignes de quête des infobulles et les repères de quête de la mini-carte. À la connexion : ce qu'il y a à faire maintenant et le bilan de ta dernière journée de jeu. Et aussi un planificateur de talents (clique tes talents dans l'ordre du leveling, ou importe une chaîne de talents), les courbes de l'or et de la progression, le suivi des enchères, des notes avec rappels au bon moment, et tous tes personnages d'un coup d'œil. Trois styles de fenêtres (Parchemin, Classique, Sombre épuré). Anglais et français.
 
 ## Onglets
 Accueil · Progression · Talents · Journal · Notes · Or · Enchères · Personnages.
 
 ## Commandes en jeu
 - `/rj` : ouvrir ou fermer la fenêtre (ou clic sur le bouton-arbre de la mini-carte ; clic droit : options)
-- `/rj options` : réglages · `/rj log` : dernières lignes du journal · `/rj test` : exemple de nouveauté
+- `/rj carte` (`/rj card`) : carte du jour, avec sa chronique et les journées précédentes
+- `/rj options` : réglages (dont le mode découverte) · `/rj log` : dernières lignes du journal · `/rj test` : exemple de nouveauté
 - `/rj oublier Nom` (`/rj forget Name`) : retirer un personnage supprimé · `/rj bienvenue` (`/rj welcome`) : revoir l'assistant
 
 ## Nom technique
@@ -32,6 +33,10 @@ Nom affiché : « Racine : Carnet de route ». Le dossier et les sauvegardes gar
 - `Progression.lua` : temps de jeu, XP, quêtes et morts par niveau, XP par heure, estimation du prochain niveau.
 - `Personnages.lua` : fiche de chaque personnage du compte, XP reposée estimée hors ligne.
 - `Notes.lua` : notes et pense-bêtes (personnage ou compte), objets cliquables, position, rappels au bon moment.
+- `Souvenirs.lua` : souvenirs (zones, morts, premières fois) et données de la carte du jour.
+- `Chronique.lua` : la journée racontée en phrases (modèles dans `Locales.lua`, tournure choisie d'après la date).
+- `Decouverte.lua` : mode découverte (lignes de quête des infobulles, repères de quête de la mini-carte).
+- `Carte.lua` : carte du jour (résumé ou chronique, journées précédentes, copie pour Discord).
 - `Fenetre.lua` : fenêtre principale (portrait, barre d'XP, onglets).
 - `RacineJournal.lua` : journal, sauvegarde et migrations, bouton de la mini-carte, commandes.
 - `Options.lua` : panneau d'options (menu des addons du jeu, ou `/rj options`).
@@ -43,6 +48,7 @@ Nom affiché : « Racine : Carnet de route ». Le dossier et les sauvegardes gar
 Une ligne par événement : `AAAA-MM-JJ HH:MM CODE texte`. Ce format est stable : d'autres outils peuvent le lire.
 - `S` début de session : niveau, % d'XP, niveau d'objet, or, zone
 - `F` fin de session : durée, quêtes (q), morts (m), or gagné, niveau d'objet
+- `Z` première visite d'une zone · `D` mort (`niv12 Zone · Tueur`) · `P` première fois (`cle détail` : mort, donjon, raid, vol, monture, rare, epique)
 - `N` niveau · `E` équipement (ancien > nouveau (niveau d'objet)) · `T` talent (rang/max) · `A` sort appris · `M` métier
 - Monnaie : `1po19pa5pc` (l'ancien format `1,19po`, sans le cuivre, reste lu)
 
