@@ -264,7 +264,7 @@ local enUS = {
   CHR_ZONE_ONE = { "A new land opened before {lui}: {zones}.",
                    "{il} set foot on ground never walked before: {zones}." },
   CHR_ZONE_MANY = { "New lands opened before {lui}: {zones}.",
-                    "The road led {him} into unknown country: {zones}." },
+                    "The road led {le} into unknown country: {zones}." },
   CHR_FIRST_mort = "That day, {nom} met death for the first time.",
   CHR_FIRST_donjon = "For the first time, {il} dared to cross the threshold of a dungeon: {detail}.",
   CHR_FIRST_raid = "For the first time, {il} joined a raid: {detail}.",
@@ -691,6 +691,12 @@ local METIERS = {
 
 local langue = GetLocale and GetLocale() or "enUS"
 local traduction = (langue == "frFR") and frFR or {}
+
+-- Anglais forcé le temps d'une carte de démonstration (/rj carte demo en), puis retour
+-- à la langue du client.
+function ns.forcerAnglais(oui)
+  traduction = (not oui and langue == "frFR") and frFR or {}
+end
 
 ns.L = setmetatable({}, { __index = function(_, cle)
   return traduction[cle] or enUS[cle] or cle

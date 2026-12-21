@@ -14,6 +14,7 @@ Accueil · Progression · Talents · Journal · Notes · Or · Enchères · Pers
 ## Commandes en jeu
 - `/rj` : ouvrir ou fermer la fenêtre (ou clic sur le bouton-arbre de la mini-carte ; clic droit : options)
 - `/rj carte` (`/rj card`) : carte du jour, avec sa chronique et les journées précédentes
+- `/rj carte demo` (`/rj card demo`) : journée d'exemple pour les captures, rien n'est écrit dans le journal ; `/rj carte demo en` : la même en anglais
 - `/rj options` : réglages (dont le mode découverte) · `/rj log` : dernières lignes du journal · `/rj test` : exemple de nouveauté
 - `/rj oublier Nom` (`/rj forget Name`) : retirer un personnage supprimé · `/rj bienvenue` (`/rj welcome`) : revoir l'assistant
 

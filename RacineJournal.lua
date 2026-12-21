@@ -684,6 +684,10 @@ SlashCmdList.RACINEJOURNAL = function(argument)
     end
   elseif argument == "carte" or argument == "card" then
     ns.carte.basculer()
+  elseif argument == "carte demo" or argument == "card demo" then
+    ns.carte.basculer(true) -- journée d'exemple, rien n'est écrit dans le journal
+  elseif argument == "carte demo en" or argument == "card demo en" then
+    ns.carte.basculer(true, true) -- la même, en anglais (captures pour les sites anglophones)
   elseif argument == "test" then
     ns.notifs.ajouter(L.N_TEST, ns.notifs.ICONES.vente, "test") -- voir la fenêtre surgissante et le halo
   elseif argument == "options" and ns.ouvrirOptions then

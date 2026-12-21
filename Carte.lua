@@ -10,10 +10,45 @@ local LARGEUR = 440
 local carte, copie
 -- Journée affichée (nil = la plus récente) et mode : résumé ou chronique.
 local jourChoisi, enChronique = nil, false
+-- Mode démonstration (/rj carte demo) : une journée d'exemple, pour les captures.
+-- Rien n'est écrit dans le journal du joueur.
+local demo, demoAnglais = false, false
+
+-- Journal d'exemple daté d'hier et d'aujourd'hui (zones de Kalimdor, niveau ~21).
+function C.journalDemo()
+  local hier, auj = date("%Y-%m-%d", time() - 86400), date("%Y-%m-%d")
+  local function l(jour, heure, texte) return jour .. " " .. heure .. " " .. texte end
+  -- Noms de lieux et de monstres dans la langue affichée.
+  local n = demoAnglais
+    and { orneval = "Ashenvale", serres = "Stonetalon Mountains", tarides = "The Barrens",
+          brassenoire = "Blackfathom Deeps", totemique = "Foulweald Totemic",
+          bottes = "Feet: Worn Boots > Traveler's Boots (25)", ceinture = "Waist: Linen Belt > Scaled Belt (27)" }
+    or { orneval = "Orneval", serres = "Serres-Rocheuses", tarides = "Les Tarides",
+         brassenoire = "Profondeurs de Brassenoire", totemique = "Totémique Vile-sylve",
+         bottes = "Pieds: Bottes usées > Bottes de voyageur (25)", ceinture = "Taille: Ceinture de lin > Ceinture en écailles (27)" }
+  return {
+    l(hier, "20:10", "S niv21 xp40% ilvl29 3po80pa0pc " .. n.orneval),
+    l(hier, "21:05", "F 0h55 q5 m0 +0po30pa0pc ilvl29"),
+    l(auj, "19:40", "S niv21 xp82% ilvl30 4po10pa0pc " .. n.orneval),
+    l(auj, "19:58", "Z " .. n.serres),
+    l(auj, "20:15", "P vol"),
+    l(auj, "20:40", "D niv21 " .. n.serres .. " · " .. n.totemique),
+    l(auj, "21:02", "N niv22"),
+    l(auj, "21:20", "E " .. n.bottes),
+    l(auj, "21:35", "Z " .. n.tarides),
+    l(auj, "21:50", "P donjon " .. n.brassenoire),
+    l(auj, "22:20", "D niv22 " .. n.brassenoire),
+    l(auj, "22:30", "E " .. n.ceinture),
+    l(auj, "22:41", "N niv23"),
+    l(auj, "22:45", "F 3h05 q14 m2 +2po15pa40pc ilvl32"),
+  }
+end
+
+local function journal() return demo and C.journalDemo() or ns.db.log end
 
 -- Jours joués, et rang du jour affiché dans cette liste.
 local function jourAffiche()
-  local jours = ns.souvenirs.jours(ns.db.log)
+  local jours = ns.souvenirs.jours(journal())
   if #jours == 0 then return date("%Y-%m-%d"), jours, 1 end
   for i, jour in ipairs(jours) do
     if jour == jourChoisi then return jour, jours, i end
@@ -26,10 +61,10 @@ end
 local function donnees()
   local db = ns.db
   local jour, jours, rang = jourAffiche()
-  local j = ns.souvenirs.journee(db.log, jour, db.session, time())
+  local j = ns.souvenirs.journee(journal(), jour, not demo and db.session or nil, time())
   local dernier = rang == #jours
   local infos = { jourAffiche = ns.dateAffichee(jour), premier = rang <= 1, dernier = dernier }
-  if dernier then
+  if dernier and not demo then
     local xpMax = UnitXPMax("player") or 0
     infos.niv1 = UnitLevel("player")
     infos.xp1 = xpMax > 0 and math.floor(UnitXP("player") / xpMax * 100) or 0
@@ -41,6 +76,13 @@ local function donnees()
   infos.nomTitre = ns.souvenirs.nomTitre(infos.nom, j, feminin)
   local race = UnitRace and UnitRace("player") or ""
   local classe = UnitClass and UnitClass("player") or ""
+  if demoAnglais then
+    -- Noms anglais du jeu (2e valeur) : « NightElf » → « Night Elf », « HUNTER » → « Hunter ».
+    race = select(2, UnitRace("player")) or race
+    race = race:gsub("(%l)(%u)", "%1 %2")
+    classe = (select(2, UnitClass("player")) or classe):lower():gsub("^%l", string.upper)
+    infos.jourAffiche = jour
+  end
   infos.sousTitre = string.format(L.CARD_SUBTITLE, infos.niv1 or 0, race, classe)
   infos.chronique = ns.chronique.chapitre(j, infos)
   return j, infos
@@ -131,6 +173,8 @@ local function creer()
   f.pied = texte(f, "GameFontDisableSmall")
   f.pied:SetPoint("BOTTOM", 0, 44 + marge / 2)
   f.pied:SetText(L.CARD_FOOTER)
+  -- Fermer la carte rend sa langue au reste de Racine (après une démo en anglais).
+  f:HookScript("OnHide", function() if demoAnglais then demoAnglais = false; ns.forcerAnglais(false) end end)
 
   local function bouton(libelle, ancre, x, action)
     local b = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
@@ -140,8 +184,8 @@ local function creer()
     b:SetScript("OnClick", action)
     return b
   end
-  bouton(L.CARD_COPY, "BOTTOMLEFT", 16 + marge, function() C.copier() end)
-  bouton(L.CLOSE, "BOTTOMRIGHT", -16 - marge, function() f:Hide() end)
+  f.boutonCopier = bouton(L.CARD_COPY, "BOTTOMLEFT", 16 + marge, function() C.copier() end)
+  f.boutonFermer = bouton(L.CLOSE, "BOTTOMRIGHT", -16 - marge, function() f:Hide() end)
   -- Bascule résumé / chronique, au milieu.
   f.mode = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
   f.mode:SetSize(96, 22)
@@ -170,6 +214,9 @@ end
 function C.afficher()
   local j, infos = donnees()
   carte.titre:SetText(string.format(L.CARD_DATE, infos.jourAffiche))
+  carte.pied:SetText(L.CARD_FOOTER)
+  carte.boutonCopier:SetText(L.CARD_COPY)
+  carte.boutonFermer:SetText(L.CLOSE)
   carte.heros:SetText(infos.nomTitre)
   carte.sousTitre:SetText(infos.sousTitre)
   carte.avant:SetEnabled(not infos.premier)
@@ -180,7 +227,7 @@ function C.afficher()
     lignes = infos.chronique
     -- Un paragraphe fait plusieurs lignes à l'écran : environ 55 caractères par ligne.
     hauteurMin = 0
-    for _, p in ipairs(lignes) do hauteurMin = hauteurMin + (math.ceil(#p / 55) + 1) * 18 end
+    for _, p in ipairs(lignes) do hauteurMin = hauteurMin + (math.ceil(#p / 72) + 1) * 17 end
     carte.corps:SetText(table.concat(lignes, "\n\n"))
   else
     lignes = ns.souvenirs.lignesCarte(j, infos)
@@ -196,16 +243,19 @@ function C.afficher()
 end
 
 -- Ouvre la carte sur la journée la plus récente.
-function C.ouvrir()
+function C.ouvrir(enDemo, enAnglais)
   if not ns.db then return end
   carte = carte or creer()
+  demo = enDemo and true or false
+  demoAnglais = demo and enAnglais and true or false
+  ns.forcerAnglais(demoAnglais)
   jourChoisi = nil
   C.afficher()
   carte:Show()
 end
 
-function C.basculer()
-  if carte and carte:IsShown() then carte:Hide() else C.ouvrir() end
+function C.basculer(enDemo, enAnglais)
+  if carte and carte:IsShown() then carte:Hide() else C.ouvrir(enDemo, enAnglais) end
 end
 
 function C.copier()

@@ -15,11 +15,13 @@ local function existe(cle)
 end
 
 -- Tournure choisie d'après une graine (texte) : toujours la même pour la même graine.
-local function choisir(variantes, graine)
+-- decal : rang de l'événement (2e mort…) ; deux événements du même genre qui se
+-- suivent prennent ainsi des tournures différentes.
+local function choisir(variantes, graine, decal)
   if type(variantes) ~= "table" then return tostring(variantes) end
   local h = 0
   for i = 1, #graine do h = (h * 31 + graine:byte(i)) % 1000003 end
-  return variantes[h % #variantes + 1]
+  return variantes[(h + (decal or 0)) % #variantes + 1]
 end
 
 -- Remplace {nom}, {il}, {zone}… ; un champ inconnu reste tel quel.
@@ -81,7 +83,7 @@ function C.chapitre(j, infos)
   -- Une phrase : modèle CHR_<cle>, champs en plus, et un sel pour varier les répétitions.
   local function phrase(cle, champs, sel)
     for k, x in pairs(champs or {}) do v[k] = x end
-    return majuscule(remplir(choisir(L["CHR_" .. cle], graine .. cle .. (sel or "")), v))
+    return majuscule(remplir(choisir(L["CHR_" .. cle], graine .. cle, sel), v))
   end
   local nettoyer = ns.souvenirs.nettoyerZone
 
