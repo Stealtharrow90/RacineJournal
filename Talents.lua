@@ -255,18 +255,26 @@ function T.progression(plan, arbre)
 end
 
 -- Problèmes : arbre modifié depuis l'import, talents disparus ou raccourcis.
+-- 2e valeur : les mêmes problèmes en codes, indépendants de la langue (pour ne pas
+-- prévenir de nouveau quand le joueur change la langue du jeu).
 function T.verifier(plan, arbre)
-  local problemes = {}
-  if not memeEmpreinte(plan.hash, arbre.hash) then table.insert(problemes, L.TAL_CHANGED) end
-  for id, rang in pairs(plan.cible) do
-    local n = arbre.noeuds[id]
+  local problemes, codes = {}, {}
+  if not memeEmpreinte(plan.hash, arbre.hash) then
+    table.insert(problemes, L.TAL_CHANGED); table.insert(codes, "arbre")
+  end
+  local ids = {}
+  for id in pairs(plan.cible) do table.insert(ids, id) end
+  table.sort(ids)
+  for _, id in ipairs(ids) do
+    local rang, n = plan.cible[id], arbre.noeuds[id]
     if not n then
-      table.insert(problemes, string.format(L.TAL_MISSING, "#" .. id))
+      table.insert(problemes, string.format(L.TAL_MISSING, "#" .. id)); table.insert(codes, "absent" .. id)
     elseif n.max < rang then
       table.insert(problemes, string.format(L.TAL_SHORTER, n.nom or ("#" .. id), n.max, rang))
+      table.insert(codes, "court" .. id .. ":" .. n.max)
     end
   end
-  return problemes
+  return problemes, codes
 end
 
 local function libellePoint(arbre, p)
@@ -305,8 +313,10 @@ function T.verifierConnexion()
   if not plan then return end
   local arbre = T.arbreActuel()
   if not arbre then return end
-  local problemes = T.verifier(plan, arbre)
-  local signature = table.concat(problemes, "|")
+  local problemes, codes = T.verifier(plan, arbre)
+  local signature = table.concat(codes, "|")
+  -- Ancienne mémoire (texte traduit) : convertie sans prévenir de nouveau.
+  if plan.signale and not plan.signale:find("^[%w:|]*$") and #problemes > 0 then plan.signale = signature end
   if #problemes > 0 and plan.signale ~= signature then
     plan.signale = signature
     ns.notifs.ajouter(L.TAL_REVIEW .. "\n" .. table.concat(problemes, "\n"), ns.notifs.ICONES.niveau, "talents")
@@ -352,6 +362,7 @@ function T.texte()
   end
   table.insert(l, " ")
   table.insert(l, "|cff999999" .. L.TAL_ORDER_NOTE .. "|r")
+  table.insert(l, " ") -- marge : la dernière ligne ne touche pas le bord orné du cadre
   return avant .. table.concat(l, "\n")
 end
 

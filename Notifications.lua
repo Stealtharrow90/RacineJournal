@@ -86,7 +86,13 @@ local function montrerSurgissante(texte, icone)
   surgissante:SetAlpha(1)
   surgissante.icone:SetTexture(icone)
   surgissante.texte:SetText(ns.recolorer(texte))
-  surgissante:SetHeight(math.max(52, (surgissante.texte:GetStringHeight() or 14) + 34))
+  -- Hauteur : celle du jeu, ou une estimation (lignes + retours à la ligne ~45 caractères),
+  -- car juste après SetText le jeu peut renvoyer une hauteur trop petite ; plus la marge
+  -- du cadre (thème Parchemin).
+  local lignes = 0
+  for morceau in (tostring(texte) .. "\n"):gmatch("(.-)\n") do lignes = lignes + math.max(1, math.ceil(#morceau / 45)) end
+  local hauteur = math.max(surgissante.texte:GetStringHeight() or 14, lignes * 14)
+  surgissante:SetHeight(math.max(52, hauteur + 40 + (ns.theme().marge or 0)))
   surgissante:Show()
   surgissante.fondu:Play()
   -- Cliquable pendant ses 6 s d'affichage ; pendant le fondu, elle laisse passer les
