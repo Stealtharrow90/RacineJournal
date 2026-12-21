@@ -22,6 +22,7 @@ Themes.lua
 Bilan.lua
 Souvenirs.lua
 Chronique.lua
+Decouverte.lua
 Notifications.lua
 Talents.lua
 Planificateur.lua

@@ -90,6 +90,19 @@ function ns.creerOptions()
   bug:SetText(L.BUG_BUTTON)
   bug:SetScript("OnClick", function() ns.rapport.ouvrir() end)
 
+  -- Mode découverte : cacher ce qui gâche la découverte (tout est réversible).
+  local titreDecouverte = panneau:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+  titreDecouverte:SetPoint("TOPLEFT", 16, -355)
+  titreDecouverte:SetText(L.OPT_DISCOVERY)
+  local aideDecouverte = panneau:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+  aideDecouverte:SetPoint("TOPLEFT", 16, -373)
+  aideDecouverte:SetWidth(560)
+  aideDecouverte:SetJustifyH("LEFT")
+  aideDecouverte:SetText(L.OPT_DISCOVERY_HELP)
+  caseACocher(panneau, L.OPT_DISC_TOOLTIPS, -395,
+    function() return ns.decouverte.actif("infobulles") end,
+    function(v) ns.decouverte.regler("infobulles", v) end)
+
   if Settings and Settings.RegisterCanvasLayoutCategory and Settings.RegisterAddOnCategory then
     categorie = Settings.RegisterCanvasLayoutCategory(panneau, panneau.name)
     Settings.RegisterAddOnCategory(categorie)

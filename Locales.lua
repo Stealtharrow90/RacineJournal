@@ -330,6 +330,9 @@ local enUS = {
   OPT_MINIMAP = "Show the minimap button",
   OPT_NOTIFS = "Show a pop-up for news (sales, level up, full bags, repairs)",
   OPT_SOUND = "Play a sound with the pop-up",
+  OPT_DISCOVERY = "Discovery mode",
+  OPT_DISCOVERY_HELP = "Hides what the game itself shows that spoils discovery. Untick to get the usual display back.",
+  OPT_DISC_TOOLTIPS = "Tooltips without quest lines (\"Quest: …\", \"0/5\")",
 
   -- Nouveautés
   NEW = "New",
@@ -661,6 +664,9 @@ local frFR = {
   OPT_MINIMAP = "Afficher le bouton de la mini-carte",
   OPT_NOTIFS = "Afficher une fenêtre surgissante pour les nouveautés (ventes, niveau, sacs pleins, réparations)",
   OPT_SOUND = "Jouer un son avec la fenêtre surgissante",
+  OPT_DISCOVERY = "Mode découverte",
+  OPT_DISCOVERY_HELP = "Cache ce que le jeu lui-même affiche et qui gâche la découverte. Décoche pour retrouver l'affichage habituel.",
+  OPT_DISC_TOOLTIPS = "Infobulles sans lignes de quête (« Quête : … », « 0/5 »)",
 
   NEW = "Nouveau",
   AGO = "il y a %s",

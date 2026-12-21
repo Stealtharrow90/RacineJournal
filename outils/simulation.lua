@@ -164,7 +164,7 @@ ERR_AUCTION_SOLD_S = "Un acheteur a été trouvé pour votre vente aux enchères
 ERR_AUCTION_EXPIRED_S = "Votre vente aux enchères de %s a expiré."
 HasNewMail = function() return true end
 
-for _, fichier in ipairs({ "Locales.lua", "Rapport.lua", "Verif.lua", "Themes.lua", "Bilan.lua", "Souvenirs.lua", "Chronique.lua", "Notifications.lua", "Talents.lua", "Planificateur.lua", "Encheres.lua", "Argent.lua", "Progression.lua", "Personnages.lua", "Notes.lua", "Carte.lua", "Fenetre.lua", "RacineJournal.lua", "Options.lua", "Bienvenue.lua" }) do
+for _, fichier in ipairs({ "Locales.lua", "Rapport.lua", "Verif.lua", "Themes.lua", "Bilan.lua", "Souvenirs.lua", "Chronique.lua", "Decouverte.lua", "Notifications.lua", "Talents.lua", "Planificateur.lua", "Encheres.lua", "Argent.lua", "Progression.lua", "Personnages.lua", "Notes.lua", "Carte.lua", "Fenetre.lua", "RacineJournal.lua", "Options.lua", "Bienvenue.lua" }) do
   assert(loadfile(arg[1] .. "/" .. fichier))("RacineJournal", ns)
 end
 
