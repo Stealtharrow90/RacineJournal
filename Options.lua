@@ -102,6 +102,9 @@ function ns.creerOptions()
   caseACocher(panneau, L.OPT_DISC_TOOLTIPS, -395,
     function() return ns.decouverte.actif("infobulles") end,
     function(v) ns.decouverte.regler("infobulles", v) end)
+  caseACocher(panneau, L.OPT_DISC_MINIMAP, -425,
+    function() return ns.decouverte.actif("minicarte") end,
+    function(v) ns.decouverte.regler("minicarte", v) end)
 
   if Settings and Settings.RegisterCanvasLayoutCategory and Settings.RegisterAddOnCategory then
     categorie = Settings.RegisterCanvasLayoutCategory(panneau, panneau.name)

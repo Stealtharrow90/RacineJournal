@@ -333,6 +333,7 @@ local enUS = {
   OPT_DISCOVERY = "Discovery mode",
   OPT_DISCOVERY_HELP = "Hides what the game itself shows that spoils discovery. Untick to get the usual display back.",
   OPT_DISC_TOOLTIPS = "Tooltips without quest lines (\"Quest: …\", \"0/5\")",
+  OPT_DISC_MINIMAP = "Minimap without quest objective markers",
 
   -- Nouveautés
   NEW = "New",
@@ -667,6 +668,7 @@ local frFR = {
   OPT_DISCOVERY = "Mode découverte",
   OPT_DISCOVERY_HELP = "Cache ce que le jeu lui-même affiche et qui gâche la découverte. Décoche pour retrouver l'affichage habituel.",
   OPT_DISC_TOOLTIPS = "Infobulles sans lignes de quête (« Quête : … », « 0/5 »)",
+  OPT_DISC_MINIMAP = "Mini-carte sans repères d'objectif de quête",
 
   NEW = "Nouveau",
   AGO = "il y a %s",

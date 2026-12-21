@@ -14,9 +14,39 @@ local function actif(cle)
   return type(o) == "table" and o[cle] == true
 end
 
+-- Filtre de suivi « points d'intérêt de quêtes » : repères d'objectif sur la mini-carte.
+-- Caché dans le menu de la loupe ; son numéro change selon la classe, d'où la
+-- recherche par nom (français ou anglais).
+function D.filtrePOI()
+  if not (C_Minimap and C_Minimap.GetNumTrackingTypes and C_Minimap.GetTrackingInfo) then return end
+  for i = 1, C_Minimap.GetNumTrackingTypes() do
+    local info = C_Minimap.GetTrackingInfo(i)
+    local nom = type(info) == "table" and type(info.name) == "string" and info.name:lower() or ""
+    if (nom:find("quête", 1, true) and nom:find("intérêt", 1, true))
+      or (nom:find("quest", 1, true) and (nom:find("poi", 1, true) or nom:find("point", 1, true))) then
+      return i, info.active
+    end
+  end
+end
+
+-- Applique la case « mini-carte » : décochée, le filtre retrouve l'état d'avant.
+function D.appliquerCarte()
+  local i, actifJeu = D.filtrePOI()
+  if not i or not C_Minimap.SetTracking then return false end
+  local o = ns.options.decouverte or {}
+  if actif("minicarte") then
+    if actifJeu then o.poiAvant = true; C_Minimap.SetTracking(i, false) end
+  elseif o.poiAvant then
+    o.poiAvant = nil
+    C_Minimap.SetTracking(i, true)
+  end
+  return true
+end
+
 function D.regler(cle, valeur)
   ns.options.decouverte = ns.options.decouverte or {}
   ns.options.decouverte[cle] = valeur and true or false
+  if cle == "minicarte" then D.appliquerCarte() end
 end
 
 D.actif = actif
@@ -43,3 +73,10 @@ end
 
 -- Le filtre est posé dès le chargement de Racine (il ne fait rien tant que rien n'est coché).
 pcall(D.demarrer)
+
+-- À la connexion, la case « mini-carte » est réappliquée (le jeu peut la réactiver).
+if CreateFrame then
+  local cadre = CreateFrame("Frame")
+  cadre:RegisterEvent("PLAYER_ENTERING_WORLD")
+  cadre:SetScript("OnEvent", function() if ns.options then pcall(D.appliquerCarte) end end)
+end
