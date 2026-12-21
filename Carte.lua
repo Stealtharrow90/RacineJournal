@@ -8,23 +8,41 @@ ns.carte = C
 
 local LARGEUR = 440
 local carte, copie
+-- Journée affichée (nil = la plus récente) et mode : résumé ou chronique.
+local jourChoisi, enChronique = nil, false
 
--- Données de la carte : journée de la dernière session, avec la session en cours.
+-- Jours joués, et rang du jour affiché dans cette liste.
+local function jourAffiche()
+  local jours = ns.souvenirs.jours(ns.db.log)
+  if #jours == 0 then return date("%Y-%m-%d"), jours, 1 end
+  for i, jour in ipairs(jours) do
+    if jour == jourChoisi then return jour, jours, i end
+  end
+  return jours[#jours], jours, #jours
+end
+
+-- Données de la carte : la journée choisie (la plus récente par défaut), avec la
+-- session en cours si c'est aujourd'hui.
 local function donnees()
   local db = ns.db
-  local jour = ns.souvenirs.dernierJour(db.log) or date("%Y-%m-%d")
+  local jour, jours, rang = jourAffiche()
   local j = ns.souvenirs.journee(db.log, jour, db.session, time())
-  local xpMax = UnitXPMax("player") or 0
-  local infos = {
-    niv1 = UnitLevel("player"),
-    xp1 = xpMax > 0 and math.floor(UnitXP("player") / xpMax * 100) or 0,
-    jourAffiche = ns.dateAffichee(jour),
-  }
+  local dernier = rang == #jours
+  local infos = { jourAffiche = ns.dateAffichee(jour), premier = rang <= 1, dernier = dernier }
+  if dernier then
+    local xpMax = UnitXPMax("player") or 0
+    infos.niv1 = UnitLevel("player")
+    infos.xp1 = xpMax > 0 and math.floor(UnitXP("player") / xpMax * 100) or 0
+  elseif j.niv0 then
+    infos.niv1 = j.niv0 + j.niveaux -- niveau à la fin de cette journée-là
+  end
   local feminin = UnitSex and UnitSex("player") == 3
-  infos.nomTitre = ns.souvenirs.nomTitre(UnitName("player") or "?", j, feminin)
+  infos.nom, infos.feminin = UnitName("player") or "?", feminin
+  infos.nomTitre = ns.souvenirs.nomTitre(infos.nom, j, feminin)
   local race = UnitRace and UnitRace("player") or ""
   local classe = UnitClass and UnitClass("player") or ""
   infos.sousTitre = string.format(L.CARD_SUBTITLE, infos.niv1 or 0, race, classe)
+  infos.chronique = ns.chronique.chapitre(j, infos)
   return j, infos
 end
 
@@ -84,6 +102,12 @@ local function creer()
   local marge = ns.theme().marge or 0
 
   f.heros = texte(f, "GameFontNormalHuge", t.titre)
+  if t.texte[1] < 0.5 then
+    -- Thème clair (parchemin) : l'ombre noire du gros texte rend le titre boueux ;
+    -- sans ombre, et d'un brun un peu plus vif.
+    f.heros:SetShadowOffset(0, 0)
+    f.heros:SetTextColor(0.6, 0.24, 0.04)
+  end
   f.heros:SetPoint("TOP", 0, -40 - marge / 2)
   f.sousTitre = texte(f, "GameFontHighlight")
   f.sousTitre:SetPoint("TOP", f.heros, "BOTTOM", 0, -6)
@@ -118,25 +142,65 @@ local function creer()
   end
   bouton(L.CARD_COPY, "BOTTOMLEFT", 16 + marge, function() C.copier() end)
   bouton(L.CLOSE, "BOTTOMRIGHT", -16 - marge, function() f:Hide() end)
+  -- Bascule résumé / chronique, au milieu.
+  f.mode = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+  f.mode:SetSize(96, 22)
+  f.mode:SetPoint("BOTTOM", 0, 14 + marge / 2)
+  f.mode:SetScript("OnClick", function() enChronique = not enChronique; C.afficher() end)
+  -- Flèches : journée précédente / suivante.
+  local function fleche(texteFleche, ancre, x, pas)
+    local b = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+    b:SetSize(28, 20)
+    b:SetPoint(ancre, x, -40 - marge / 2)
+    b:SetText(texteFleche)
+    b:SetScript("OnClick", function()
+      local _, jours, rang = jourAffiche()
+      jourChoisi = jours[rang + pas] or jourChoisi
+      C.afficher()
+    end)
+    return b
+  end
+  f.avant = fleche("<", "TOPLEFT", 16 + marge, -1)
+  f.apres = fleche(">", "TOPRIGHT", -16 - marge, 1)
   f:Hide()
   return f
 end
 
-function C.ouvrir()
-  if not ns.db then return end
-  carte = carte or creer()
+-- Remplit la carte avec la journée choisie, en résumé ou en chronique.
+function C.afficher()
   local j, infos = donnees()
   carte.titre:SetText(string.format(L.CARD_DATE, infos.jourAffiche))
   carte.heros:SetText(infos.nomTitre)
   carte.sousTitre:SetText(infos.sousTitre)
-  local lignes = ns.souvenirs.lignesCarte(j, infos)
-  carte.corps:SetText(table.concat(lignes, "\n"))
+  carte.avant:SetEnabled(not infos.premier)
+  carte.apres:SetEnabled(not infos.dernier)
+  carte.mode:SetText(enChronique and L.CARD_SUMMARY or L.CARD_CHRONICLE)
+  local lignes, hauteurMin
+  if enChronique then
+    lignes = infos.chronique
+    -- Un paragraphe fait plusieurs lignes à l'écran : environ 55 caractères par ligne.
+    hauteurMin = 0
+    for _, p in ipairs(lignes) do hauteurMin = hauteurMin + (math.ceil(#p / 55) + 1) * 18 end
+    carte.corps:SetText(table.concat(lignes, "\n\n"))
+  else
+    lignes = ns.souvenirs.lignesCarte(j, infos)
+    hauteurMin = #lignes * 18
+    carte.corps:SetText(table.concat(lignes, "\n"))
+  end
   local marge = ns.theme().marge or 0
-  -- Hauteur du texte : celle que donne le jeu, ou au moins 18 points par ligne (juste
-  -- après SetText, le jeu peut encore renvoyer une hauteur trop petite).
-  local hauteur = math.max(carte.corps:GetStringHeight() or 0, #lignes * 18)
+  -- Hauteur du texte : celle que donne le jeu, ou l'estimation (juste après SetText,
+  -- le jeu peut encore renvoyer une hauteur trop petite).
+  local hauteur = math.max(carte.corps:GetStringHeight() or 0, hauteurMin)
   -- En-tête (titre, nom, sous-titre, trait) ~ 125 ; pied et boutons ~ 80.
   carte:SetHeight(180 + marge + hauteur)
+end
+
+-- Ouvre la carte sur la journée la plus récente.
+function C.ouvrir()
+  if not ns.db then return end
+  carte = carte or creer()
+  jourChoisi = nil
+  C.afficher()
   carte:Show()
 end
 
@@ -147,7 +211,12 @@ end
 function C.copier()
   copie = copie or creerCopie()
   local j, infos = donnees()
-  copie.contenu = ns.souvenirs.texteDiscord(j, infos)
+  if enChronique then
+    copie.contenu = string.format("**%s** · %s\n%s\n\n%s\n\n_%s_", infos.nomTitre, infos.sousTitre,
+      string.format(L.CARD_DATE, infos.jourAffiche), table.concat(infos.chronique, "\n\n"), L.CARD_FOOTER)
+  else
+    copie.contenu = ns.souvenirs.texteDiscord(j, infos)
+  end
   copie.saisie:SetText(copie.contenu)
   copie:Show()
   copie.saisie:SetFocus()

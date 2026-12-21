@@ -121,6 +121,16 @@ function S.dernierJour(log)
   end
 end
 
+-- Jours où le personnage a joué (lignes S), du plus ancien au plus récent.
+function S.jours(log)
+  local liste, vus = {}, {}
+  for _, ligne in ipairs(log) do
+    local jour, code = tostring(ligne):match("^(%d%d%d%d%-%d%d%-%d%d) %d%d:%d%d (%u) ")
+    if code == "S" and not vus[jour] then vus[jour] = true; table.insert(liste, jour) end
+  end
+  return liste
+end
+
 -- Tout ce qui s'est passé ce jour-là. enCours = session pas encore close (db.session),
 -- maintenant = time(), ajoutée aux totaux (sa ligne F n'existe pas encore).
 function S.journee(log, jour, enCours, maintenant)
@@ -128,12 +138,13 @@ function S.journee(log, jour, enCours, maintenant)
               niveaux = 0, zones = {}, morts = {}, premieres = {} }
   local ouverte = false
   for _, ligne in ipairs(log) do
-    local d, code, texte = tostring(ligne):match("^(%d%d%d%d%-%d%d%-%d%d) %d%d:%d%d (%u) (.*)$")
+    local d, heure, code, texte = tostring(ligne):match("^(%d%d%d%d%-%d%d%-%d%d) (%d%d:%d%d) (%u) (.*)$")
     if d == jour then
       if code == "S" then
         ouverte = true
         if not j.niv0 then
           j.niv0, j.xp0 = tonumber(texte:match("niv(%d+)")), tonumber(texte:match("xp(%d+)%%"))
+          j.heure, j.zoneDepart = heure, texte:match("^niv%d+ xp%d+%% ilvl%S+ %S+ (.+)$")
         end
       elseif code == "F" then
         ouverte = false
