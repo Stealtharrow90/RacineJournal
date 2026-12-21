@@ -33,6 +33,7 @@ local cadre = CreateFrame("Frame")
 local db                -- journal du personnage (RacineJournalDB)
 local options           -- réglages communs à tous les personnages (RacineJournalOptions)
 local pret = false      -- faux tant que la connexion n'est pas terminée
+local derniereMort      -- heure (time()) du dernier PLAYER_DEAD pris en compte
 
 -- Exécute f après quelques secondes (les infos du jeu arrivent en retard à la connexion).
 local function apresDelai(secondes, f)
@@ -100,6 +101,8 @@ local function noter(code, texte)
   end
 end
 
+ns.noter = function(code, texte) noter(code, texte) end -- pour Souvenirs.lua
+
 -- Appelle f sans laisser une erreur interrompre la suite : l'erreur est quand même
 -- signalée (affichage du jeu, capture pour /rj bug), mais les étapes suivantes ont lieu.
 local function sur(f, ...)
@@ -142,6 +145,9 @@ local function verifierEmplacement(emplacement, initial)
     if nom then noter("E", libelle .. ": " .. nouveau) end
   else
     noter("E", libelle .. ": " .. (ancien or "-") .. " > " .. nouveau)
+    if nom and GetInventoryItemQuality then
+      ns.souvenirs.objetEquipe(db, noter, GetInventoryItemQuality("player", emplacement), nom)
+    end
   end
   return true
 end
@@ -329,6 +335,21 @@ local function finSession()
   db.dernierF = #db.log
 end
 
+-- Souvenirs : premier passage (ce qui a été vécu avant cette version ne compte pas
+-- comme une première fois), puis la zone d'arrivée.
+local function demarrerSouvenirs()
+  local qualites = {}
+  if GetInventoryItemQuality then
+    for _, emplacement in ipairs(EMPLACEMENTS) do
+      local q = GetInventoryItemQuality("player", emplacement)
+      if q then table.insert(qualites, q) end
+    end
+  end
+  ns.souvenirs.initialiser(db, UnitLevel("player"), qualites, zoneActuelle())
+  ns.souvenirs.demarrerCombat()
+  ns.souvenirs.lieu(db, noter, zoneActuelle())
+end
+
 -- Bouton autour de la mini-carte -------------------------------------------
 -- Clic : ouvrir ou fermer la fenêtre ; glisser : le déplacer autour de la carte.
 
@@ -496,6 +517,7 @@ cadre:SetScript("OnEvent", function(self, evenement, ...)
       sur(verifierEquipement, next(db.equip) == nil)
       sur(verifierTalents)
       sur(verifierMetiers)
+      sur(demarrerSouvenirs)
       pret = true
       sur(ns.majBoutonCarte) -- tous les addons sont chargés : LibDBIcon peut venir d'un autre
       sur(ns.notifs.initialiser)
@@ -551,8 +573,25 @@ cadre:SetScript("OnEvent", function(self, evenement, ...)
     ns.progression.quete()
 
   elseif evenement == "PLAYER_DEAD" then
+    -- Le jeu peut envoyer PLAYER_DEAD deux fois pour une seule mort : on ignore le
+    -- second signal s'il arrive moins de 5 s après le premier.
+    if derniereMort and time() - derniereMort < 5 then return end
+    derniereMort = time()
     if db.session then db.session.m = db.session.m + 1 end
     ns.progression.mort()
+    sur(ns.souvenirs.mort, db, noter, UnitLevel("player"), zoneActuelle())
+
+  elseif evenement == "PLAYER_TARGET_CHANGED" or evenement == "PLAYER_REGEN_DISABLED" then
+    ns.souvenirs.noterEnnemi() -- pour nommer le tueur en cas de mort
+
+  elseif evenement == "PLAYER_MOUNT_DISPLAY_CHANGED" then
+    if IsMounted and IsMounted() then ns.souvenirs.premiere(db, noter, "monture") end
+
+  elseif evenement == "PLAYER_CONTROL_LOST" then
+    -- Début d'un vol (ou d'un autre contrôle perdu) : on vérifie une seconde après.
+    apresDelai(1, function()
+      if UnitOnTaxi and UnitOnTaxi("player") then ns.souvenirs.premiere(db, noter, "vol") end
+    end)
 
   elseif evenement == "PLAYER_MONEY" then
     -- Pendant le jeu, la valeur est fiable, zéro compris (tout dépensé). Seule la
@@ -579,6 +618,7 @@ cadre:SetScript("OnEvent", function(self, evenement, ...)
   elseif evenement == "ZONE_CHANGED_NEW_AREA" then
     ns.personnages.releve()
     ns.notes.declencher("zone", GetZoneText and GetZoneText() or "")
+    sur(ns.souvenirs.lieu, db, noter, zoneActuelle())
 
   elseif evenement == "MAIL_SHOW" then
     ns.notes.declencher("courrier")
@@ -622,7 +662,8 @@ for _, evenement in ipairs({
   "BAG_UPDATE_DELAYED", "UPDATE_INVENTORY_DURABILITY", "PLAYER_XP_UPDATE", "PLAYER_UPDATE_RESTING",
   "ZONE_CHANGED_NEW_AREA", "MAIL_SHOW", "MERCHANT_SHOW", "TRAINER_SHOW",
   "LEARNED_SPELL_IN_TAB", "LEARNED_SPELL_IN_SKILL_LINE",
-  "SKILL_LINES_CHANGED",
+  "SKILL_LINES_CHANGED", "PLAYER_MOUNT_DISPLAY_CHANGED", "PLAYER_CONTROL_LOST",
+  "PLAYER_TARGET_CHANGED", "PLAYER_REGEN_DISABLED",
 }) do
   enregistrer(evenement)
 end
@@ -641,6 +682,8 @@ SlashCmdList.RACINEJOURNAL = function(argument)
     for i = math.max(1, #liste - 4), #liste do
       print(ns.dateAffichee(liste[i]))
     end
+  elseif argument == "carte" or argument == "card" then
+    ns.carte.basculer()
   elseif argument == "test" then
     ns.notifs.ajouter(L.N_TEST, ns.notifs.ICONES.vente, "test") -- voir la fenêtre surgissante et le halo
   elseif argument == "options" and ns.ouvrirOptions then

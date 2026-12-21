@@ -4,7 +4,7 @@ time = function() return maintenant end
 date = function(fmt, t) return os.date(fmt, t or maintenant) end
 local function avancer(minutes) maintenant = maintenant + minutes * 60 end
 
-local gestionnaire, cadreFactice
+local gestionnaire, cadreFactice, principalTrouve
 TEXTE_FENETRE = nil
 -- Objet d'interface factice : toute méthode inconnue ne fait rien.
 local CLES_ABSENTES = { TitleText = true, CloseButton = true }
@@ -27,8 +27,18 @@ local function objetFactice()
 end
 CreateFrame = function()
   local o = objetFactice()
+  -- Le gestionnaire simulé est celui du cadre principal (celui qui attend ADDON_LOADED) :
+  -- les autres cadres (journal de combat des souvenirs…) ne doivent pas le remplacer.
   o.SetScript = function(self, nom, f)
-    if nom == "OnEvent" then gestionnaire = f; cadreFactice = self end
+    if nom == "OnEvent" then
+      self.surEvenement = f
+      if not principalTrouve then gestionnaire = f; cadreFactice = self end
+    end
+  end
+  o.RegisterEvent = function(self, e)
+    if e == "ADDON_LOADED" and self.surEvenement then
+      gestionnaire, cadreFactice, principalTrouve = self.surEvenement, self, true
+    end
   end
   return o
 end
@@ -154,7 +164,7 @@ ERR_AUCTION_SOLD_S = "Un acheteur a été trouvé pour votre vente aux enchères
 ERR_AUCTION_EXPIRED_S = "Votre vente aux enchères de %s a expiré."
 HasNewMail = function() return true end
 
-for _, fichier in ipairs({ "Locales.lua", "Rapport.lua", "Verif.lua", "Themes.lua", "Bilan.lua", "Notifications.lua", "Talents.lua", "Planificateur.lua", "Encheres.lua", "Argent.lua", "Progression.lua", "Personnages.lua", "Notes.lua", "Fenetre.lua", "RacineJournal.lua", "Options.lua", "Bienvenue.lua" }) do
+for _, fichier in ipairs({ "Locales.lua", "Rapport.lua", "Verif.lua", "Themes.lua", "Bilan.lua", "Souvenirs.lua", "Notifications.lua", "Talents.lua", "Planificateur.lua", "Encheres.lua", "Argent.lua", "Progression.lua", "Personnages.lua", "Notes.lua", "Carte.lua", "Fenetre.lua", "RacineJournal.lua", "Options.lua", "Bienvenue.lua" }) do
   assert(loadfile(arg[1] .. "/" .. fichier))("RacineJournal", ns)
 end
 

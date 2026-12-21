@@ -187,8 +187,10 @@ local FILTRES = {
   { cle = "equipement", texte = L.FILTER_GEAR, codes = { E = true } },
   { cle = "talents", texte = L.FILTER_TALENTS, codes = { T = true, A = true } },
   { cle = "metiers", texte = L.FILTER_PROFS, codes = { M = true } },
+  { cle = "souvenirs", texte = L.FILTER_MEMORIES, codes = { Z = true, D = true, P = true } },
 }
-local COULEURS = { S = "80c0ff", F = "80c0ff", N = "ffd100", E = "40ff40", T = "ff80ff", A = "c0a0ff", M = "ffb060" }
+local COULEURS = { S = "80c0ff", F = "80c0ff", N = "ffd100", E = "40ff40", T = "ff80ff", A = "c0a0ff", M = "ffb060",
+                  Z = "60d0a0", D = "ff6060", P = "ffd100" }
 local filtreActif = "tout"
 
 -- Monnaie du journal (nouveau et ancien format) → « 1 po 19 pa 5 pc ».
@@ -200,6 +202,8 @@ end
 
 -- Lignes S et F rendues lisibles ; les autres codes sont déjà du texte.
 local function texteLisible(code, texte)
+  local souvenir = ns.souvenirs.texteLigne(code, texte)
+  if souvenir then return souvenir end
   if code == "S" then
     local niv, xp, ilvl, reste = texte:match("^niv(%d+) xp(%d+)%% ilvl(%S+) (.*)$")
     if niv then
@@ -280,6 +284,7 @@ local function afficherOnglet(i)
     montrer(b, avecFiltres)
     if b.SetEnabled then b:SetEnabled(FILTRES[n].cle ~= filtreActif) end -- le filtre actif est grisé
   end
+  montrer(fenetre.boutonCarte, avecFiltres)
   local avecBoutons = ONGLETS[i].boutonsTalents
   for _, b in ipairs(fenetre.boutonsTalents) do montrer(b, avecBoutons) end
   if avecBoutons and fenetre.boutonsTalents[4].SetEnabled then
@@ -433,6 +438,14 @@ local function creerFenetre()
     b:SetScript("OnClick", def[2])
     f.boutonsTalents[i] = b
   end
+
+  -- Onglet Journal : la carte du jour, à capturer ou à copier pour Discord.
+  f.boutonCarte = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+  f.boutonCarte:SetSize(96, 20)
+  f.boutonCarte:SetPoint("TOPRIGHT", -14, -104)
+  f.boutonCarte:SetText(L.CARD_BUTTON)
+  if f.boutonCarte.SetNormalFontObject then pcall(f.boutonCarte.SetNormalFontObject, f.boutonCarte, "GameFontNormalSmall") end
+  f.boutonCarte:SetScript("OnClick", function() ns.carte.basculer() end)
 
   -- Graphique de l'or (onglet Or), à la place de la zone de texte.
   f.graphique = ns.argent.creerGraphique(f)

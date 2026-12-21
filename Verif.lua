@@ -34,6 +34,7 @@ V.BESOINS = {
     "GetInventoryItemLink+C_Item.GetDetailedItemLevelInfo",
     "GetInventoryItemLink+GetDetailedItemLevelInfo",
   } },
+  { cle = "VERIF_MEMORIES", alternatives = { "IsInInstance+GetInstanceInfo+UnitOnTaxi+IsMounted+GetInventoryItemQuality" } },
   { cle = "VERIF_AUCTIONS", alternatives = {
     "C_AuctionHouse.GetOwnedAuctions",
     "GetNumAuctionItems+GetAuctionItemInfo",
