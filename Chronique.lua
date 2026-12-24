@@ -45,6 +45,14 @@ function C.moment(heure)
   return "NUIT"
 end
 
+-- Nom de lieu au milieu d'une phrase : en français, l'article du nom officiel passe en
+-- minuscule (« Les Tarides » → « depuis les Tarides »). Sans effet en anglais.
+local function lieu(n)
+  if not n or not L.CHR_LOWER_ARTICLE then return n end
+  return (n:gsub("^Les ", "les "):gsub("^Le ", "le "):gsub("^La ", "la "):gsub("^L'", "l'"))
+end
+C.lieu = lieu
+
 -- « Orneval, Sombrivage et les Tarides ».
 local function listeNaturelle(t)
   if #t == 1 then return t[1] end
@@ -88,15 +96,24 @@ function C.chapitre(j, infos)
   local nettoyer = ns.souvenirs.nettoyerZone
 
   -- 1. Le départ, puis le voyage et les premières fois.
-  local p1 = { phrase("OPEN_" .. C.moment(j.heure), { zone = nettoyer(j.zoneDepart) or "?" }) }
+  local p1 = { phrase("OPEN_" .. C.moment(j.heure), { zone = lieu(nettoyer(j.zoneDepart)) or "?" }) }
   if #j.zones == 1 then
-    table.insert(p1, phrase("ZONE_ONE", { zones = j.zones[1] }))
+    table.insert(p1, phrase("ZONE_ONE", { zones = lieu(j.zones[1]) }))
   elseif #j.zones > 1 then
-    table.insert(p1, phrase("ZONE_MANY", { zones = listeNaturelle(j.zones) }))
+    local noms = {}
+    for i, z in ipairs(j.zones) do noms[i] = lieu(z) end
+    table.insert(p1, phrase("ZONE_MANY", { zones = listeNaturelle(noms) }))
   end
+  local dejaPremiere = false -- « Pour la première fois » ne se répète pas mot pour mot
   for i, p in ipairs(j.premieres) do
     if existe("CHR_FIRST_" .. p.cle) then
-      table.insert(p1, phrase("FIRST_" .. p.cle, { detail = p.detail or "" }, i))
+      local texte = phrase("FIRST_" .. p.cle, { detail = lieu(p.detail) or "" }, i)
+      local debut = L.CHR_FIRST_PREFIX
+      if texte:sub(1, #debut) == debut then
+        if dejaPremiere then texte = L.CHR_FIRST_PREFIX_AGAIN .. texte:sub(#debut + 1) end
+        dejaPremiere = true
+      end
+      table.insert(p1, texte)
     end
   end
 
@@ -112,7 +129,7 @@ function C.chapitre(j, infos)
   end
   for i, d in ipairs(j.morts) do
     if i > 3 then break end
-    table.insert(p2, phrase(d.tueur and "DEATH_BY" or "DEATH", { lieu = d.zone or "?", tueur = d.tueur }, i))
+    table.insert(p2, phrase(d.tueur and "DEATH_BY" or "DEATH", { lieu = lieu(d.zone) or "?", tueur = d.tueur }, i))
   end
   if #j.morts > 3 then
     local reste = #j.morts - 3

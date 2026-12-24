@@ -176,9 +176,11 @@ local function creer()
   -- Fermer la carte rend sa langue au reste de Racine (après une démo en anglais).
   f:HookScript("OnHide", function() if demoAnglais then demoAnglais = false; ns.forcerAnglais(false) end end)
 
+  -- Trois boutons de même largeur, séparés de 10 px (avant : collés les uns aux autres).
+  local largeurBouton = math.floor((LARGEUR - 32 - 2 * marge - 20) / 3)
   local function bouton(libelle, ancre, x, action)
     local b = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
-    b:SetSize(150, 22)
+    b:SetSize(largeurBouton, 22)
     b:SetPoint(ancre, x, 14 + marge / 2)
     b:SetText(libelle)
     b:SetScript("OnClick", action)
@@ -188,7 +190,7 @@ local function creer()
   f.boutonFermer = bouton(L.CLOSE, "BOTTOMRIGHT", -16 - marge, function() f:Hide() end)
   -- Bascule résumé / chronique, au milieu.
   f.mode = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
-  f.mode:SetSize(96, 22)
+  f.mode:SetSize(largeurBouton, 22)
   f.mode:SetPoint("BOTTOM", 0, 14 + marge / 2)
   f.mode:SetScript("OnClick", function() enChronique = not enChronique; C.afficher() end)
   -- Flèches : journée précédente / suivante.
