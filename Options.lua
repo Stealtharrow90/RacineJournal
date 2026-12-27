@@ -72,17 +72,20 @@ function ns.creerOptions()
   caseACocher(panneau, L.OPT_ALBUM, -170,
     function() return ns.options.album end,
     function(v) ns.options.album = v end)
+  caseACocher(panneau, L.OPT_CAMP, -200,
+    function() return ns.options.veillee end,
+    function(v) ns.options.veillee = v end)
 
   -- Style des fenêtres (un /reload est proposé : le style est lu à la création).
   local titreStyle = panneau:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-  titreStyle:SetPoint("TOPLEFT", 16, -215)
+  titreStyle:SetPoint("TOPLEFT", 16, -245)
   titreStyle:SetText(L.OPT_STYLE)
-  ns.choixStyle(panneau, -235, function(cle) ns.choisirTheme(cle) end)
+  ns.choixStyle(panneau, -265, function(cle) ns.choisirTheme(cle) end)
 
   -- Revoir l'assistant de bienvenue.
   local revoir = CreateFrame("Button", nil, panneau, "UIPanelButtonTemplate")
   revoir:SetSize(220, 24)
-  revoir:SetPoint("TOPLEFT", 16, -340)
+  revoir:SetPoint("TOPLEFT", 16, -370)
   revoir:SetText(L.OPT_WELCOME)
   revoir:SetScript("OnClick", function() if ns.bienvenue then ns.bienvenue.ouvrir() end end)
 
@@ -95,17 +98,17 @@ function ns.creerOptions()
 
   -- Mode découverte : cacher ce qui gâche la découverte (tout est réversible).
   local titreDecouverte = panneau:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-  titreDecouverte:SetPoint("TOPLEFT", 16, -385)
+  titreDecouverte:SetPoint("TOPLEFT", 16, -415)
   titreDecouverte:SetText(L.OPT_DISCOVERY)
   local aideDecouverte = panneau:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-  aideDecouverte:SetPoint("TOPLEFT", 16, -403)
+  aideDecouverte:SetPoint("TOPLEFT", 16, -433)
   aideDecouverte:SetWidth(560)
   aideDecouverte:SetJustifyH("LEFT")
   aideDecouverte:SetText(L.OPT_DISCOVERY_HELP)
-  caseACocher(panneau, L.OPT_DISC_TOOLTIPS, -425,
+  caseACocher(panneau, L.OPT_DISC_TOOLTIPS, -455,
     function() return ns.decouverte.actif("infobulles") end,
     function(v) ns.decouverte.regler("infobulles", v) end)
-  caseACocher(panneau, L.OPT_DISC_MINIMAP, -455,
+  caseACocher(panneau, L.OPT_DISC_MINIMAP, -485,
     function() return ns.decouverte.actif("minicarte") end,
     function(v) ns.decouverte.regler("minicarte", v) end)
 

@@ -33,6 +33,7 @@ Personnages.lua
 Notes.lua
 Carte.lua
 Album.lua
+Veillee.lua
 Fenetre.lua
 RacineJournal.lua
 Options.lua

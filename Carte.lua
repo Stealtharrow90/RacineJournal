@@ -266,6 +266,12 @@ function C.basculer(enDemo, enAnglais)
   if carte and carte:IsShown() then carte:Hide() else C.ouvrir(enDemo, enAnglais) end
 end
 
+-- Ouvre directement le chapitre du jour (Veillee.lua).
+function C.ouvrirChronique()
+  enChronique = true
+  C.ouvrir()
+end
+
 function C.copier()
   copie = copie or creerCopie()
   local j, infos = donnees()

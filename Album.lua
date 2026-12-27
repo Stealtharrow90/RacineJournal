@@ -94,7 +94,11 @@ function A.valider()
   fenetre:Hide()
 end
 
+-- La fenêtre de légende est-elle à l'écran ? (Veillee.lua attend son tour)
+function A.visible() return fenetre ~= nil and fenetre:IsShown() and true or false end
+
 function A.proposer(zone)
+  if ns.veillee then ns.veillee.fermer() end -- même place à l'écran
   fenetre = fenetre or creer()
   -- Une légende est en cours d'écriture : on ne la remplace pas.
   if fenetre:IsShown() and (fenetre.saisie:GetText() or "") ~= "" then return end

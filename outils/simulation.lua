@@ -164,7 +164,7 @@ ERR_AUCTION_SOLD_S = "Un acheteur a été trouvé pour votre vente aux enchères
 ERR_AUCTION_EXPIRED_S = "Votre vente aux enchères de %s a expiré."
 HasNewMail = function() return true end
 
-for _, fichier in ipairs({ "Locales.lua", "Rapport.lua", "Verif.lua", "Themes.lua", "Bilan.lua", "Souvenirs.lua", "Chronique.lua", "Decouverte.lua", "Notifications.lua", "Talents.lua", "Planificateur.lua", "Encheres.lua", "Argent.lua", "Progression.lua", "Personnages.lua", "Notes.lua", "Carte.lua", "Album.lua", "Fenetre.lua", "RacineJournal.lua", "Options.lua", "Bienvenue.lua" }) do
+for _, fichier in ipairs({ "Locales.lua", "Rapport.lua", "Verif.lua", "Themes.lua", "Bilan.lua", "Souvenirs.lua", "Chronique.lua", "Decouverte.lua", "Notifications.lua", "Talents.lua", "Planificateur.lua", "Encheres.lua", "Argent.lua", "Progression.lua", "Personnages.lua", "Notes.lua", "Carte.lua", "Album.lua", "Veillee.lua", "Fenetre.lua", "RacineJournal.lua", "Options.lua", "Bienvenue.lua" }) do
   assert(loadfile(arg[1] .. "/" .. fichier))("RacineJournal", ns)
 end
 
@@ -315,6 +315,26 @@ print("changement de langue sans fausse nouveauté (attendu true) :",
 equipement[18] = "|cffffffff|Hitem:9:0|h[Long Bow]|h|r"
 evenement("PLAYER_EQUIPMENT_CHANGED", 18, true)
 print("vraie nouvelle pièce ensuite notée (attendu true) :", compter("E") == piecesAvant + 1)
+-- Un vol n'est pas une première monture ; une vraie monture l'est.
+local enVol = true
+IsMounted = function() return true end
+UnitOnTaxi = function() return enVol end
+RacineJournalDB.premieres.monture = nil
+evenement("PLAYER_MOUNT_DISPLAY_CHANGED")
+attendre()
+print("vol pris pour une monture (attendu nil) :", RacineJournalDB.premieres.monture)
+enVol = false
+evenement("PLAYER_MOUNT_DISPLAY_CHANGED")
+attendre()
+print("vraie monture notée (attendu true) :", RacineJournalDB.premieres.monture)
+-- Migration 5 : souvenir de monture oublié sous le niveau 40, gardé ensuite.
+for _, niv in ipairs({ 23, 40 }) do
+  RacineJournalDB = { v = 4, premieres = { monture = true, vol = true }, zones = {},
+                      log = { "2026-12-27 06:28 S niv" .. niv .. " xp27% ilvl13 3po6pa97pc Orneval", "2026-12-27 06:42 P monture" } }
+  evenement("ADDON_LOADED", "RacineJournal")
+  print("migration 5, niveau " .. niv .. " (attendu " .. (niv < 40 and "nil" or "true") .. " true 2 5) :",
+    RacineJournalDB.premieres.monture, RacineJournalDB.premieres.vol, #RacineJournalDB.log, RacineJournalDB.v)
+end
 -- Rapport de bug : erreur de l'addon notée, erreur d'un autre addon ignorée
 GESTIONNAIRE_ERREURS("Interface/AddOns/RacineJournal/Notes.lua:42: attempt to index a nil value")
 GESTIONNAIRE_ERREURS("Interface/AddOns/RacineJournal/Notes.lua:42: attempt to index a nil value")

@@ -29,7 +29,7 @@ function ns.planPersonnel()
 end
 
 local MAX_LIGNES = 1500 -- au-delà, les plus anciennes lignes sont supprimées
-local VERSION = 4       -- version du format de sauvegarde (voir MIGRATIONS)
+local VERSION = 5       -- version du format de sauvegarde (voir MIGRATIONS)
 local cadre = CreateFrame("Frame")
 local db                -- journal du personnage (RacineJournalDB)
 local options           -- réglages communs à tous les personnages (RacineJournalOptions)
@@ -61,6 +61,17 @@ local MIGRATIONS = {
   -- (sinon le bilan compterait tout l'arbre comme « placé le premier jour »).
   -- Un journal existant a déjà fait ce premier passage.
   [4] = function(d) d.talentsInit = true end,
+  -- 5 : jusqu'à la 1.1.1, un vol pouvait être noté comme « première monture ». Sous le
+  -- niveau 40, on oublie ce souvenir pour que la vraie première monture soit notée un
+  -- jour. La ligne du journal reste : on ne supprime rien chez le joueur.
+  [5] = function(d)
+    if type(d.premieres) ~= "table" or not d.premieres.monture then return end
+    local niveau
+    for _, ligne in ipairs(d.log or {}) do
+      niveau = tonumber(tostring(ligne):match("^%S+ %S+ S niv(%d+)")) or niveau
+    end
+    if niveau and niveau < 40 then d.premieres.monture = nil end
+  end,
 }
 
 local function chargerSauvegarde()
@@ -89,6 +100,7 @@ local function chargerSauvegarde()
   if options.notifs == nil then options.notifs = true end
   if options.son == nil then options.son = true end
   if options.album == nil then options.album = true end
+  if options.veillee == nil then options.veillee = true end
   ns.options = options
   ns.rapport.charger() -- erreurs notées pour le rapport de bug
   ns.db = db
@@ -606,7 +618,13 @@ cadre:SetScript("OnEvent", function(self, evenement, ...)
     ns.souvenirs.noterEnnemi() -- pour nommer le tueur en cas de mort
 
   elseif evenement == "PLAYER_MOUNT_DISPLAY_CHANGED" then
-    if IsMounted and IsMounted() then ns.souvenirs.premiere(db, noter, "monture") end
+    -- Un vol en griffon ou en hippogriffe compte aussi comme « monté » pour le jeu : on
+    -- vérifie 2 s après (le vol est alors reconnu) que ce n'en est pas un.
+    apresDelai(2, function()
+      if IsMounted and IsMounted() and not (UnitOnTaxi and UnitOnTaxi("player")) then
+        ns.souvenirs.premiere(db, noter, "monture")
+      end
+    end)
 
   elseif evenement == "PLAYER_CONTROL_LOST" then
     -- Début d'un vol (ou d'un autre contrôle perdu) : on vérifie une seconde après.

@@ -39,6 +39,7 @@ Nom affiché : « Racine : Carnet de route ». Le dossier et les sauvegardes gar
 - `Decouverte.lua` : mode découverte (lignes de quête des infobulles, repères de quête de la mini-carte).
 - `Carte.lua` : carte du jour (résumé ou chronique, journées précédentes, copie pour Discord).
 - `Album.lua` : légende proposée après une capture d'écran, reprise par la chronique (option, active par défaut).
+- `Veillee.lua` : assis près d'un feu de camp, propose de relire le chapitre du jour (option, active par défaut).
 - `Fenetre.lua` : fenêtre principale (portrait, barre d'XP, onglets).
 - `RacineJournal.lua` : journal, sauvegarde et migrations, bouton de la mini-carte, commandes.
 - `Options.lua` : panneau d'options (menu des addons du jeu, ou `/rj options`).
