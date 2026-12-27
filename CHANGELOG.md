@@ -1,5 +1,15 @@
 # Racine: Adventure Log
 
+## 1.2.0
+
+- **Captioned album**: after a screenshot, a small window offers to add a caption. Your words appear in the journal, on the day card and in the chronicle. It never takes your keyboard, waits for the end of combat and fades away if ignored (can be turned off in the options).
+- **By the campfire**: sit by a campfire and Racine offers to read the day's chapter (can be turned off in the options).
+- Chronicle: more natural sentences. Day card: evenly spaced buttons.
+- Fixed: a flight was recorded as your first mount. Below level 40, this memory is reset so that your real first mount will be told.
+- Fixed: after changing the game language, your equipped gear, professions and visited zones were recorded again as new.
+
+Album légendé après une capture d'écran, chapitre du jour proposé au coin du feu, phrases plus naturelles ; un vol n'est plus noté comme première monture, et changer la langue du jeu ne crée plus de fausses nouveautés.
+
 ## 1.1.1
 
 - Chronicle: fixed an English sentence that showed "{him}" instead of "him"/"her"; two events of the same kind in a row (two deaths) now get different wordings.
