@@ -32,6 +32,7 @@ Progression.lua
 Personnages.lua
 Notes.lua
 Carte.lua
+Album.lua
 Fenetre.lua
 RacineJournal.lua
 Options.lua

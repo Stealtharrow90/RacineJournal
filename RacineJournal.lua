@@ -9,6 +9,7 @@
 --   T  talent : nom rang/max
 --   A  sort appris : nom (rang)
 --   M  métier : nom et rang (à l'apprentissage, puis tous les 25 points)
+--   Z, D, P, I  souvenirs : zone, mort, première fois, image légendée (voir Souvenirs.lua)
 --
 -- Plan par niveau facultatif : si un autre addon définit la table globale RacinePlan
 -- (voir README), la fenêtre d'accueil en affiche ce qui concerne le niveau actuel.
@@ -87,6 +88,7 @@ local function chargerSauvegarde()
   if options.boutonCarte == nil then options.boutonCarte = true end
   if options.notifs == nil then options.notifs = true end
   if options.son == nil then options.son = true end
+  if options.album == nil then options.album = true end
   ns.options = options
   ns.rapport.charger() -- erreurs notées pour le rapport de bug
   ns.db = db
@@ -133,13 +135,16 @@ local function infosObjet(emplacement)
 end
 
 -- Renvoie false si l'objet n'est pas encore chargé (il faudra réessayer).
-local function verifierEmplacement(emplacement, initial)
+-- silencieux : le jeu a changé de langue, les mêmes pièces portent un autre nom ; on
+-- retient les nouveaux noms sans les noter comme de nouvelles pièces.
+local function verifierEmplacement(emplacement, initial, silencieux)
   local libelle = libelleEmplacement(emplacement)
   local nom, niveau = infosObjet(emplacement)
   if nom == false then return false end
   local ancien = db.equip[emplacement]
   if nom == ancien then return true end
   db.equip[emplacement] = nom
+  if silencieux then return true end
   local nouveau = nom and (nom .. " (" .. (niveau or "?") .. ")") or "-"
   if initial then
     if nom then noter("E", libelle .. ": " .. nouveau) end
@@ -153,14 +158,14 @@ local function verifierEmplacement(emplacement, initial)
 end
 
 -- Vérifie tous les emplacements ; réessaie toutes les 2 s ceux pas encore chargés (10 essais).
-local function verifierEquipement(initial, essai)
+local function verifierEquipement(initial, silencieux, essai)
   essai = essai or 1
   local toutPret = true
   for _, emplacement in ipairs(EMPLACEMENTS) do
-    if verifierEmplacement(emplacement, initial) == false then toutPret = false end
+    if verifierEmplacement(emplacement, initial, silencieux) == false then toutPret = false end
   end
   if not toutPret and essai < 10 then
-    apresDelai(2, function() verifierEquipement(initial, essai + 1) end)
+    apresDelai(2, function() verifierEquipement(initial, silencieux, essai + 1) end)
   end
 end
 
@@ -269,6 +274,14 @@ end
 -- Métiers ------------------------------------------------------------------
 
 local function verifierMetiers()
+  -- Métiers notés dans une autre langue : repris sous leur nom actuel.
+  for autre, nom in pairs(ns.METIERS_TRADUITS) do
+    local rang = db.metiers[autre]
+    if rang then
+      db.metiers[nom] = math.max(rang, db.metiers[nom] or 0)
+      db.metiers[autre] = nil
+    end
+  end
   local trouves = {}
   if GetNumSkillLines and GetSkillLineInfo then
     for i = 1, GetNumSkillLines() do
@@ -293,7 +306,8 @@ end
 -- Sessions -----------------------------------------------------------------
 
 -- Plusieurs façons de lire la zone : la première qui répond gagne.
-local function zoneActuelle()
+-- Nom tel que le jeu le donne, avec le nom anglais entre parenthèses s'il y est.
+local function zoneBrute()
   local zone = GetZoneText and GetZoneText()
   if (not zone or zone == "") and GetRealZoneText then zone = GetRealZoneText() end
   if (not zone or zone == "") and C_Map and C_Map.GetBestMapForUnit then
@@ -302,9 +316,12 @@ local function zoneActuelle()
     zone = infos and infos.name
   end
   if not zone or zone == "" then return "?" end
-  -- WoW Forever ajoute le nom anglais entre parenthèses : « Sombrivage (Darkshore) ».
-  zone = zone:gsub("%s*%b()$", "")
   return zone
+end
+
+-- WoW Forever ajoute le nom anglais entre parenthèses : « Sombrivage (Darkshore) ».
+local function zoneActuelle()
+  return (zoneBrute():gsub("%s*%b()$", ""))
 end
 
 -- Niveau d'objet moyen équipé (nil si l'API n'existe pas).
@@ -347,7 +364,7 @@ local function demarrerSouvenirs()
   end
   ns.souvenirs.initialiser(db, UnitLevel("player"), qualites, zoneActuelle())
   ns.souvenirs.demarrerCombat()
-  ns.souvenirs.lieu(db, noter, zoneActuelle())
+  ns.souvenirs.lieu(db, noter, zoneBrute())
 end
 
 -- Bouton autour de la mini-carte -------------------------------------------
@@ -514,7 +531,11 @@ cadre:SetScript("OnEvent", function(self, evenement, ...)
     local function verifications()
       sur(ns.argent.charger)
       sur(ns.progression.charger)
-      sur(verifierEquipement, next(db.equip) == nil)
+      -- Jeu passé dans une autre langue depuis la dernière fois ?
+      local langue = GetLocale and GetLocale() or nil
+      local langueChangee = db.langue ~= nil and db.langue ~= langue
+      db.langue = langue
+      sur(verifierEquipement, next(db.equip) == nil, langueChangee)
       sur(verifierTalents)
       sur(verifierMetiers)
       sur(demarrerSouvenirs)
@@ -618,7 +639,7 @@ cadre:SetScript("OnEvent", function(self, evenement, ...)
   elseif evenement == "ZONE_CHANGED_NEW_AREA" then
     ns.personnages.releve()
     ns.notes.declencher("zone", GetZoneText and GetZoneText() or "")
-    sur(ns.souvenirs.lieu, db, noter, zoneActuelle())
+    sur(ns.souvenirs.lieu, db, noter, zoneBrute())
 
   elseif evenement == "MAIL_SHOW" then
     ns.notes.declencher("courrier")

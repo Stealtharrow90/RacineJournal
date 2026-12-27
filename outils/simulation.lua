@@ -164,7 +164,7 @@ ERR_AUCTION_SOLD_S = "Un acheteur a été trouvé pour votre vente aux enchères
 ERR_AUCTION_EXPIRED_S = "Votre vente aux enchères de %s a expiré."
 HasNewMail = function() return true end
 
-for _, fichier in ipairs({ "Locales.lua", "Rapport.lua", "Verif.lua", "Themes.lua", "Bilan.lua", "Souvenirs.lua", "Chronique.lua", "Decouverte.lua", "Notifications.lua", "Talents.lua", "Planificateur.lua", "Encheres.lua", "Argent.lua", "Progression.lua", "Personnages.lua", "Notes.lua", "Carte.lua", "Fenetre.lua", "RacineJournal.lua", "Options.lua", "Bienvenue.lua" }) do
+for _, fichier in ipairs({ "Locales.lua", "Rapport.lua", "Verif.lua", "Themes.lua", "Bilan.lua", "Souvenirs.lua", "Chronique.lua", "Decouverte.lua", "Notifications.lua", "Talents.lua", "Planificateur.lua", "Encheres.lua", "Argent.lua", "Progression.lua", "Personnages.lua", "Notes.lua", "Carte.lua", "Album.lua", "Fenetre.lua", "RacineJournal.lua", "Options.lua", "Bienvenue.lua" }) do
   assert(loadfile(arg[1] .. "/" .. fichier))("RacineJournal", ns)
 end
 
@@ -295,6 +295,26 @@ for _, cle in ipairs(ns.THEMES_ORDRE) do
   ns.notifs.ajouter("Essai " .. cle, ns.notifs.ICONES.vente)
 end
 print("fenêtre surgissante dans les trois styles : OK")
+-- Le jeu change de langue : pièces et métiers traduits, rien de nouveau à noter
+local function compter(code)
+  local n = 0
+  for _, ligne in ipairs(RacineJournalDB.log) do if ligne:find("^%S+ %S+ " .. code .. " ") then n = n + 1 end end
+  return n
+end
+evenement("ADDON_LOADED", "RacineJournal")
+evenement("PLAYER_ENTERING_WORLD", true, false)
+attendre()
+local piecesAvant, metiersAvant = compter("E"), compter("M")
+RacineJournalDB.langue = "xxXX"
+if langue == "frFR" then RacineJournalDB.metiers = { Skinning = 76 } end
+equipement[18] = "|cffffffff|Hitem:2:0|h[Short Bow]|h|r"
+evenement("PLAYER_ENTERING_WORLD", true, false)
+attendre()
+print("changement de langue sans fausse nouveauté (attendu true) :",
+  compter("E") == piecesAvant and compter("M") == metiersAvant and RacineJournalDB.metiers.Skinning == (langue ~= "frFR" and RacineJournalDB.metiers.Skinning or nil))
+equipement[18] = "|cffffffff|Hitem:9:0|h[Long Bow]|h|r"
+evenement("PLAYER_EQUIPMENT_CHANGED", 18, true)
+print("vraie nouvelle pièce ensuite notée (attendu true) :", compter("E") == piecesAvant + 1)
 -- Rapport de bug : erreur de l'addon notée, erreur d'un autre addon ignorée
 GESTIONNAIRE_ERREURS("Interface/AddOns/RacineJournal/Notes.lua:42: attempt to index a nil value")
 GESTIONNAIRE_ERREURS("Interface/AddOns/RacineJournal/Notes.lua:42: attempt to index a nil value")

@@ -187,10 +187,10 @@ local FILTRES = {
   { cle = "equipement", texte = L.FILTER_GEAR, codes = { E = true } },
   { cle = "talents", texte = L.FILTER_TALENTS, codes = { T = true, A = true } },
   { cle = "metiers", texte = L.FILTER_PROFS, codes = { M = true } },
-  { cle = "souvenirs", texte = L.FILTER_MEMORIES, codes = { Z = true, D = true, P = true } },
+  { cle = "souvenirs", texte = L.FILTER_MEMORIES, codes = { Z = true, D = true, P = true, I = true } },
 }
 local COULEURS = { S = "80c0ff", F = "80c0ff", N = "ffd100", E = "40ff40", T = "ff80ff", A = "c0a0ff", M = "ffb060",
-                  Z = "60d0a0", D = "ff6060", P = "ffd100" }
+                  Z = "60d0a0", D = "ff6060", P = "ffd100", I = "80c0ff" }
 local filtreActif = "tout"
 
 -- Monnaie du journal (nouveau et ancien format) → « 1 po 19 pa 5 pc ».

@@ -113,7 +113,12 @@ function R.texte()
   if #log > 0 then
     table.insert(l, "")
     table.insert(l, L.BUG_LOG)
-    for i = math.max(1, #log - 4), #log do table.insert(l, "- " .. tostring(log[i])) end
+    for i = math.max(1, #log - 4), #log do
+      -- Légende de capture (ligne I) : texte personnel, jamais dans un rapport public.
+      local ligne = tostring(log[i])
+      if ligne:find("^%S+ %S+ I ") then ligne = ligne:match("^%S+ %S+ I") .. " (…)" end
+      table.insert(l, "- " .. ligne)
+    end
   end
   return table.concat(l, "\n")
 end

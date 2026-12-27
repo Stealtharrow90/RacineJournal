@@ -215,7 +215,7 @@ local enUS = {
   CODE_T = "Talent", CODE_A = "Spell", CODE_M = "Profession",
   -- Souvenirs (lignes Z, D, P) et carte du jour
   FILTER_MEMORIES = "Memories",
-  CODE_Z = "Zone", CODE_D = "Death", CODE_P = "First",
+  CODE_Z = "Zone", CODE_D = "Death", CODE_P = "First", CODE_I = "Picture",
   ZONE_NEW = "First steps in %s",
   DEATH_AT = "Fell at level %d in %s",
   DEATH_BY = "Fell at level %d in %s, against %s",
@@ -234,6 +234,12 @@ local enUS = {
   CARD_ZONES = "New lands: %s",
   CARD_DEATHS = "Fallen",
   CARD_GEAR = "%d new piece(s) of gear",
+  CARD_ALBUM = "Album",
+  ALBUM_TITLE = "A caption for your screenshot?",
+  ALBUM_HELP = "Click above to write.",
+  ALBUM_KEEP = "Keep",
+  ALBUM_SAVED = "caption kept: your chronicle will remember it.",
+  ALBUM_LINE = "%s: \"%s\"",
   CARD_FOOTER = "Racine: Adventure Log · WoW Forever",
   CARD_COPY = "Copy for Discord",
   CARD_COPY_TITLE = "Copy for Discord",
@@ -288,6 +294,9 @@ local enUS = {
   CHR_DEATH_MORE = "And {n} more times, {il} bit the dust.",
   CHR_RISE_ONE = { "But {il} rose again.", "But {nom} rose again, more determined than ever." },
   CHR_RISE_MANY = { "But each time, {il} rose again.", "Each time, {nom} got back on {his} feet." },
+  CHR_ALBUM = { "{nom} kept an image of that moment, in {lieu}: \"{legende}\".",
+                "In {lieu}, {il} paused to remember this: \"{legende}\".",
+                "One memory from {lieu} would remain: \"{legende}\"." },
   CHR_LEVEL_ONE = { "At the end of these trials, {il} reached level {niv}.", "{nom} rose to level {niv}." },
   CHR_LEVEL_MANY = { "{il} climbed {k} levels, up to level {niv}.", "Nothing seemed able to stop {lui}: {k} more levels, up to {niv}." },
   CHR_LEVEL_PROGRESS = { "Step by step, {il} drew closer to level {suivant}." },
@@ -331,6 +340,7 @@ local enUS = {
   OPT_MINIMAP = "Show the minimap button",
   OPT_NOTIFS = "Show a pop-up for news (sales, level up, full bags, repairs)",
   OPT_SOUND = "Play a sound with the pop-up",
+  OPT_ALBUM = "Offer a caption after each screenshot",
   OPT_DISCOVERY = "Discovery mode",
   OPT_DISCOVERY_HELP = "Hides what the game itself shows that spoils discovery. Untick to get the usual display back.",
   OPT_DISC_TOOLTIPS = "Tooltips without quest lines (\"Quest: …\", \"0/5\")",
@@ -553,7 +563,7 @@ local frFR = {
   CODE_S = "Connexion", CODE_F = "Déconnexion", CODE_N = "Niveau", CODE_E = "Équipement",
   CODE_T = "Talent", CODE_A = "Sort", CODE_M = "Métier",
   FILTER_MEMORIES = "Souvenirs",
-  CODE_Z = "Zone", CODE_D = "Mort", CODE_P = "Première",
+  CODE_Z = "Zone", CODE_D = "Mort", CODE_P = "Première", CODE_I = "Image",
   ZONE_NEW = "Premiers pas : %s",
   DEATH_AT = "Mort au niveau %d à %s",
   DEATH_BY = "Mort au niveau %d à %s, face à %s",
@@ -572,6 +582,12 @@ local frFR = {
   CARD_ZONES = "Nouvelles terres : %s",
   CARD_DEATHS = "Morts du jour",
   CARD_GEAR = "%d nouvelle(s) pièce(s) d'équipement",
+  CARD_ALBUM = "Album",
+  ALBUM_TITLE = "Une légende pour ta capture ?",
+  ALBUM_HELP = "Clique au-dessus pour écrire.",
+  ALBUM_KEEP = "Garder",
+  ALBUM_SAVED = "légende gardée : ta chronique s'en souviendra.",
+  ALBUM_LINE = "%s : « %s »",
   CARD_FOOTER = "Racine : Carnet de route · WoW Forever",
   CARD_COPY = "Copier pour Discord",
   CARD_COPY_TITLE = "Copier pour Discord",
@@ -630,6 +646,9 @@ local frFR = {
   CHR_DEATH_MORE = "Et {n} fois encore, {il} mordit la poussière.",
   CHR_RISE_ONE = { "Mais {il} se releva.", "Mais {nom} se releva, plus déterminé{e} que jamais." },
   CHR_RISE_MANY = { "Mais chaque fois, {il} se releva.", "Chaque fois, {nom} se remit debout." },
+  CHR_ALBUM = { "{nom} garda une image de cet instant, dans {lieu} : « {legende} ».",
+                "Dans {lieu}, {il} s'arrêta pour graver ce souvenir : « {legende} ».",
+                "Une image devait rester, prise dans {lieu} : « {legende} »." },
   CHR_LEVEL_ONE = { "Au terme de ces épreuves, {il} atteignit le niveau {niv}.", "{nom} s'éleva au niveau {niv}." },
   CHR_LEVEL_MANY = { "{il} gravit {k} niveaux, jusqu'au niveau {niv}.", "Rien ne semblait pouvoir l'arrêter : {k} niveaux de plus, jusqu'au {niv}." },
   CHR_LEVEL_PROGRESS = { "Pas à pas, {il} se rapprocha du niveau {suivant}." },
@@ -669,6 +688,7 @@ local frFR = {
   OPT_MINIMAP = "Afficher le bouton de la mini-carte",
   OPT_NOTIFS = "Afficher une fenêtre surgissante pour les nouveautés (ventes, niveau, sacs pleins, réparations)",
   OPT_SOUND = "Jouer un son avec la fenêtre surgissante",
+  OPT_ALBUM = "Proposer une légende après chaque capture d'écran",
   OPT_DISCOVERY = "Mode découverte",
   OPT_DISCOVERY_HELP = "Cache ce que le jeu lui-même affiche et qui gâche la découverte. Décoche pour retrouver l'affichage habituel.",
   OPT_DISC_TOOLTIPS = "Infobulles sans lignes de quête (« Quête : … », « 0/5 »)",
@@ -710,3 +730,13 @@ end })
 ns.METIERS = {}
 for _, nom in ipairs(METIERS[langue] or {}) do ns.METIERS[nom] = true end
 for _, nom in ipairs(METIERS.enUS) do ns.METIERS[nom] = true end
+-- Nom d'un métier dans une autre langue → nom dans la langue du jeu (les listes se
+-- suivent dans le même ordre) : changer de langue ne crée pas de métiers en double.
+ns.METIERS_TRADUITS = {}
+if METIERS[langue] then
+  for l, noms in pairs(METIERS) do
+    if l ~= langue then
+      for i, nom in ipairs(noms) do ns.METIERS_TRADUITS[nom] = METIERS[langue][i] end
+    end
+  end
+end

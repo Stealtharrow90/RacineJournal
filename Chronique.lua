@@ -141,6 +141,13 @@ function C.chapitre(j, infos)
     table.insert(p2, phrase("RISE_MANY"))
   end
 
+  -- L'album : les légendes écrites par le joueur sur ses captures (3 au plus).
+  local pAlbum = {}
+  for i, im in ipairs(j.images) do
+    if i > 3 then break end
+    table.insert(pAlbum, phrase("ALBUM", { lieu = lieu(im.zone), legende = im.legende }, i))
+  end
+
   -- 3. Ce que la journée a apporté, et la fin.
   local p3 = {}
   local niv1 = infos.niv1
@@ -164,7 +171,7 @@ function C.chapitre(j, infos)
   table.insert(p3, phrase("CLOSE", { duree = C.dureeLongue(j.minutes) }))
 
   local paragraphes = {}
-  for _, p in ipairs({ p1, p2, p3 }) do
+  for _, p in ipairs({ p1, p2, pAlbum, p3 }) do
     if #p > 0 then table.insert(paragraphes, table.concat(p, " ")) end
   end
   return paragraphes

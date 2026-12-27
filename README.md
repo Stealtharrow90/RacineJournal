@@ -38,6 +38,7 @@ Nom affiché : « Racine : Carnet de route ». Le dossier et les sauvegardes gar
 - `Chronique.lua` : la journée racontée en phrases (modèles dans `Locales.lua`, tournure choisie d'après la date).
 - `Decouverte.lua` : mode découverte (lignes de quête des infobulles, repères de quête de la mini-carte).
 - `Carte.lua` : carte du jour (résumé ou chronique, journées précédentes, copie pour Discord).
+- `Album.lua` : légende proposée après une capture d'écran, reprise par la chronique (option, active par défaut).
 - `Fenetre.lua` : fenêtre principale (portrait, barre d'XP, onglets).
 - `RacineJournal.lua` : journal, sauvegarde et migrations, bouton de la mini-carte, commandes.
 - `Options.lua` : panneau d'options (menu des addons du jeu, ou `/rj options`).
@@ -49,7 +50,7 @@ Nom affiché : « Racine : Carnet de route ». Le dossier et les sauvegardes gar
 Une ligne par événement : `AAAA-MM-JJ HH:MM CODE texte`. Ce format est stable : d'autres outils peuvent le lire.
 - `S` début de session : niveau, % d'XP, niveau d'objet, or, zone
 - `F` fin de session : durée, quêtes (q), morts (m), or gagné, niveau d'objet
-- `Z` première visite d'une zone · `D` mort (`niv12 Zone · Tueur`) · `P` première fois (`cle détail` : mort, donjon, raid, vol, monture, rare, epique)
+- `Z` première visite d'une zone · `D` mort (`niv12 Zone · Tueur`) · `P` première fois (`cle détail` : mort, donjon, raid, vol, monture, rare, epique) · `I` capture légendée (`Zone · légende`)
 - `N` niveau · `E` équipement (ancien > nouveau (niveau d'objet)) · `T` talent (rang/max) · `A` sort appris · `M` métier
 - Monnaie : `1po19pa5pc` (l'ancien format `1,19po`, sans le cuivre, reste lu)
 

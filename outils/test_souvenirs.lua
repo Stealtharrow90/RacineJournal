@@ -32,6 +32,9 @@ verifier(S.zone(db, noter, "Sombrivage (Darkshore)") == false, "zone déjà conn
 verifier(S.zone(db, noter, "Orneval (Ashenvale)") == true and notes[#notes] == "Z Orneval", "nouvelle zone notée, sans le nom anglais")
 verifier(S.zone(db, noter, "Orneval") == false, "même zone : notée une seule fois")
 
+verifier(S.zone(db, noter, "Ashenvale") == false, "même zone, jeu passé en anglais : pas une découverte")
+db.zones["Felwood"] = true
+verifier(S.zone(db, noter, "Gangrebois (Felwood)") == false, "zone vue en anglais, puis jeu en français : connue")
 verifier(S.premiere(db, noter, "vol") and notes[#notes] == "P vol", "premier vol noté")
 verifier(not S.premiere(db, noter, "vol"), "deuxième vol : rien")
 S.objetEquipe(db, noter, 3, "Bottes de cuir")

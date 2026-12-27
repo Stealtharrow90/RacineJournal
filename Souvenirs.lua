@@ -2,6 +2,7 @@
 --   Z  zone où le personnage met les pieds pour la première fois (depuis Racine)
 --   D  mort : « niv12 Sombrivage · Murloc des marées » (tueur quand le jeu le dit)
 --   P  première fois : « donjon Les Mortemines », « monture », « vol », « rare Nom »…
+--   I  image : capture d'écran légendée, « Zone · légende » (Album.lua)
 -- Règle : rien de ce que le joueur n'a pas encore découvert. On ne note que le passé.
 local _, ns = ...
 local L = ns.L
@@ -63,9 +64,15 @@ end
 
 -- Nouvelle zone : notée une seule fois par personnage. Renvoie true si notée.
 function S.zone(db, noter, zone)
+  -- Le nom anglais, quand le jeu le donne (« Orneval (Ashenvale) »), est retenu aussi :
+  -- jouer un jour en anglais ne fait pas redécouvrir une zone déjà visitée.
+  local anglais = type(zone) == "string" and zone:match("%((.-)%)$") or nil
   zone = nettoyerZone(zone)
-  if not zone or zone == "?" or type(db.zones) ~= "table" or db.zones[zone] then return false end
+  if not zone or zone == "?" or type(db.zones) ~= "table" then return false end
+  local connue = db.zones[zone] or (anglais and db.zones[anglais])
   db.zones[zone] = true
+  if anglais and anglais ~= "" then db.zones[anglais] = true end
+  if connue then return false end
   noter("Z", zone)
   return true
 end
@@ -84,6 +91,11 @@ function S.lireMort(texte)
   return tonumber(niv), zone or reste, tueur
 end
 
+-- Ligne I : « Orneval · Enfin arrivée » → zone, légende.
+function S.lireImage(texte)
+  return tostring(texte):match("^(.-) · (.+)$")
+end
+
 -- Textes lisibles ---------------------------------------------------------------
 
 function S.textePremiere(cle, detail)
@@ -98,13 +110,16 @@ function S.texteMort(niveau, zone, tueur)
   return string.format(L.DEATH_AT, niveau or 0, zone or "?")
 end
 
--- Texte d'une ligne Z, D ou P pour l'onglet Journal (nil pour les autres codes).
+-- Texte d'une ligne Z, D, P ou I pour l'onglet Journal (nil pour les autres codes).
 function S.texteLigne(code, texte)
   if code == "Z" then
     return string.format(L.ZONE_NEW, texte)
   elseif code == "D" then
     local niv, zone, tueur = S.lireMort(texte)
     if niv then return S.texteMort(niv, zone, tueur) end
+  elseif code == "I" then
+    local zone, legende = S.lireImage(texte)
+    if zone then return string.format(L.ALBUM_LINE, zone, legende) end
   elseif code == "P" then
     local cle, detail = tostring(texte):match("^(%S+)%s*(.*)$")
     if cle then return S.textePremiere(cle, detail ~= "" and detail or nil) end
@@ -135,7 +150,7 @@ end
 -- maintenant = time(), ajoutée aux totaux (sa ligne F n'existe pas encore).
 function S.journee(log, jour, enCours, maintenant)
   local j = { jour = jour, sessions = 0, minutes = 0, q = 0, m = 0, cuivre = 0, pieces = 0,
-              niveaux = 0, zones = {}, morts = {}, premieres = {} }
+              niveaux = 0, zones = {}, morts = {}, premieres = {}, images = {} }
   local ouverte = false
   for _, ligne in ipairs(log) do
     local d, heure, code, texte = tostring(ligne):match("^(%d%d%d%d%-%d%d%-%d%d) (%d%d:%d%d) (%u) (.*)$")
@@ -163,6 +178,9 @@ function S.journee(log, jour, enCours, maintenant)
       elseif code == "D" then
         local niv, zone, tueur = S.lireMort(texte)
         if niv then table.insert(j.morts, { niv = niv, zone = zone, tueur = tueur }) end
+      elseif code == "I" then
+        local zone, legende = S.lireImage(texte)
+        if zone then table.insert(j.images, { zone = zone, legende = legende }) end
       elseif code == "P" then
         local cle, detail = texte:match("^(%S+)%s*(.*)$")
         if cle then table.insert(j.premieres, { cle = cle, detail = detail ~= "" and detail or nil }) end
@@ -232,6 +250,11 @@ function S.lignesCarte(j, infos)
     table.insert(l, "")
     table.insert(l, string.format(L.CARD_GEAR, j.pieces))
   end
+  if #j.images > 0 then
+    table.insert(l, "")
+    table.insert(l, L.CARD_ALBUM)
+    for _, im in ipairs(j.images) do table.insert(l, "  " .. string.format(L.ALBUM_LINE, im.zone, im.legende)) end
+  end
   return l
 end
 
@@ -240,7 +263,7 @@ function S.texteDiscord(j, infos)
   local l = { string.format("**%s** · %s", infos.nomTitre, infos.sousTitre),
               string.format(L.CARD_DATE, infos.jourAffiche), "" }
   for _, ligne in ipairs(S.lignesCarte(j, infos)) do
-    if ligne == L.CARD_FIRSTS or ligne == L.CARD_DEATHS then ligne = "**" .. ligne .. "**" end
+    if ligne == L.CARD_FIRSTS or ligne == L.CARD_DEATHS or ligne == L.CARD_ALBUM then ligne = "**" .. ligne .. "**" end
     table.insert(l, ligne)
   end
   table.insert(l, "")

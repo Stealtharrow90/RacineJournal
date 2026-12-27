@@ -22,9 +22,11 @@ function C.journalDemo()
   local n = demoAnglais
     and { orneval = "Ashenvale", serres = "Stonetalon Mountains", tarides = "The Barrens",
           brassenoire = "Blackfathom Deeps", totemique = "Foulweald Totemic",
+          legende = "The view was worth the climb",
           bottes = "Feet: Worn Boots > Traveler's Boots (25)", ceinture = "Waist: Linen Belt > Scaled Belt (27)" }
     or { orneval = "Orneval", serres = "Serres-Rocheuses", tarides = "Les Tarides",
          brassenoire = "Profondeurs de Brassenoire", totemique = "Totémique Vile-sylve",
+         legende = "La vue valait bien la montée",
          bottes = "Pieds: Bottes usées > Bottes de voyageur (25)", ceinture = "Taille: Ceinture de lin > Ceinture en écailles (27)" }
   return {
     l(hier, "20:10", "S niv21 xp40% ilvl29 3po80pa0pc " .. n.orneval),
@@ -32,6 +34,7 @@ function C.journalDemo()
     l(auj, "19:40", "S niv21 xp82% ilvl30 4po10pa0pc " .. n.orneval),
     l(auj, "19:58", "Z " .. n.serres),
     l(auj, "20:15", "P vol"),
+    l(auj, "20:25", "I " .. n.serres .. " · " .. n.legende),
     l(auj, "20:40", "D niv21 " .. n.serres .. " · " .. n.totemique),
     l(auj, "21:02", "N niv22"),
     l(auj, "21:20", "E " .. n.bottes),
@@ -255,6 +258,9 @@ function C.ouvrir(enDemo, enAnglais)
   C.afficher()
   carte:Show()
 end
+
+-- La carte est-elle à l'écran ? (Album.lua : pas de légende pour une capture de la carte)
+function C.visible() return carte ~= nil and carte:IsShown() and true or false end
 
 function C.basculer(enDemo, enAnglais)
   if carte and carte:IsShown() then carte:Hide() else C.ouvrir(enDemo, enAnglais) end
